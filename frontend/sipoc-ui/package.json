@@ -54,7 +54,7 @@
     "@tailwindcss/postcss": "^4.3.4",
     "@types/jasmine": "~5.1",
     "angular-eslint": "^22.6.0",
-    "eslint": "^9.39.5",
+    "eslint": "^10.17.0",
     "istanbul-lib-instrument": "^6.0.3",
     "jasmine-core": "~5.13",
     "karma": "~6.4.0",

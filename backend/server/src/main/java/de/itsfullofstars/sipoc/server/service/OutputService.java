@@ -15,6 +15,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 @Service
@@ -52,7 +53,7 @@ public class OutputService {
 
     @Transactional
     public OutputDtos.OutputDto updatePatch(String id, OutputDtos.OutputUpdateDto dto) {
-        Output entity = repository.findById(id).orElseThrow(() -> new RuntimeException("Output not found"));
+        Output entity = repository.findById(id).orElseThrow(() -> new NoSuchElementException("Output not found"));
         if (dto.name != null) entity.setName(dto.name);
         if (dto.description != null) entity.setDescription(dto.description);
         if (dto.type != null) entity.setType(de.itsfullofstars.sipoc.server.model.DocumentableType.valueOf(dto.type));

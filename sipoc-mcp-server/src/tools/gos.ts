@@ -3,6 +3,7 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { idParam } from "./idParam.js";
 import { registerCrudTools } from "./crudFactory.js";
 import { apiGet, handleApiError } from "../services/apiClient.js";
 import { toolResult, errorResult } from "../format.js";
@@ -35,6 +36,10 @@ export function registerGoTools(server: McpServer): void {
       importance: z.enum(["LOW", "MEDIUM", "HIGH", "CRITICAL"]).optional().describe("Business importance rating"),
       criticality: z.enum(["PUBLIC", "INTERNAL", "PRIVATE", "CONFIDENTIAL"]).optional().describe("Data classification level"),
       customProperties: z.array(customPropertyShape).optional().describe("Extra key/value properties, unique per key"),
+      clearFields: z
+        .array(z.enum(["parentId", "type", "importance", "criticality"]))
+        .optional()
+        .describe("Fields to clear; clearing parentId makes the Go a top-level node. Clear text fields by passing an empty string"),
     },
   });
 
@@ -61,13 +66,13 @@ export function registerGoTools(server: McpServer): void {
     {
       title: "Get a Go node's hierarchy",
       description: `Returns a single Go node along with its ancestor chain (up to the root) and its descendant subtree.`,
-      inputSchema: { goId: z.string().min(1).describe("The Go node id") },
+      inputSchema: { goId: idParam("The Go node id") },
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async ({ goId }) => {
       try {
-        const result = await apiGet<GoTreeNodeDto>(`/gos/${goId}/hierarchy`);
-        return toolResult(result as unknown as Record<string, unknown>);
+        const hierarchy = await apiGet<GoTreeNodeDto[]>(`/gos/${goId}/hierarchy`);
+        return toolResult({ hierarchy });
       } catch (error) {
         return errorResult(handleApiError(error, "Go node"));
       }

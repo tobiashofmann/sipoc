@@ -3,6 +3,8 @@
 
 package de.itsfullofstars.sipoc.server.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.time.Instant;
 
 /**
@@ -27,7 +29,7 @@ public class BusinessPartnerDtos {
     /**
      * One Lipok this partner is attached to, in whichever role(s) apply there. A partner can be
      * the supplier and the customer of the very same Lipok (e.g. a purchasing department is the
-     * supplier of a purchase request and the customer of its confirmation) â€” in that case both
+     * supplier of a purchase request and the customer of its confirmation) — in that case both
      * `inputs` and `outputs` are populated on the same entry.
      */
     public static class LipokUsageDto {
@@ -49,13 +51,13 @@ public class BusinessPartnerDtos {
     }
 
     public static class BusinessPartnerCreateDto {
-        public String name;
-        public String description;
+        @NotBlank @Size(max = 255) public String name;
+        @Size(max = 2000) public String description;
     }
 
     public static class BusinessPartnerUpdateDto {
-        public String name;
-        public String description;
+        @Size(min = 1, max = 255) public String name;
+        @Size(max = 2000) public String description;
     }
 
     public static class PageBusinessPartnerListItemDto extends GoDtos.PageMetaDto {

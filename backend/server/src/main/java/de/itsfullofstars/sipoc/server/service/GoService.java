@@ -6,6 +6,7 @@ package de.itsfullofstars.sipoc.server.service;
 import de.itsfullofstars.sipoc.server.dto.GoDtos.*;
 import de.itsfullofstars.sipoc.server.mapper.GoMapper;
 import de.itsfullofstars.sipoc.server.model.Go;
+import de.itsfullofstars.sipoc.server.model.GoCustomProperty;
 import de.itsfullofstars.sipoc.server.model.Lipok;
 import de.itsfullofstars.sipoc.server.repository.GoRepository;
 import de.itsfullofstars.sipoc.server.repository.LipokRepository;
@@ -95,10 +96,23 @@ public class GoService {
             return List.of();
         }
         Go root = go;
+        Set<String> visited = new HashSet<>();
         while (root.getParent() != null) {
+            // Cycles are rejected on write, but older data may still contain one.
+            if (!visited.add(root.getId())) throw new IllegalStateException("Go hierarchy contains a cycle");
             root = root.getParent();
         }
         return List.of(GoMapper.toTreeNode(root));
+    }
+
+    private void clearField(Go go, String field) {
+        switch (field) {
+            case "parentId" -> go.setParent(null);
+            case "type" -> go.setType(null);
+            case "importance" -> go.setImportance(null);
+            case "criticality" -> go.setCriticality(null);
+            case null, default -> throw new IllegalArgumentException("Field cannot be cleared: " + field);
+        }
     }
 
     @Transactional
@@ -109,14 +123,13 @@ public class GoService {
         if (dto.category != null) e.setCategory(dto.category);
         if (dto.parentId != null) e.setParent(findParent(dto.parentId));
         if (dto.type != null) e.setType(dto.type);
+        if (dto.parentId != null) rejectHierarchyCycle(e);
         if (dto.importance != null) e.setImportance(dto.importance);
         if (dto.criticality != null) e.setCriticality(dto.criticality);
+        if (dto.clearFields != null) dto.clearFields.forEach(field -> clearField(e, field));
         if (dto.customProperties != null) {
             validateUniqueKeys(dto.customProperties);
-            e.getCustomProperties().clear();
-            for (CustomPropertyDto p : dto.customProperties) {
-                e.getCustomProperties().add(GoMapper.toCustomProperty(e, p));
-            }
+            mergeCustomProperties(e, dto.customProperties);
         }
         Go saved = repo.save(e);
         GoDetailDto result = GoMapper.toDetail(saved);
@@ -129,6 +142,16 @@ public class GoService {
         for (CustomPropertyDto p : properties) {
             if (!seen.add(p.key)) {
                 throw new IllegalArgumentException("Duplicate custom property key: " + p.key);
+            }
+        }
+    }
+
+    /** Walks up from {@code go} and fails if the walk leads back to it. */
+    private void rejectHierarchyCycle(Go go) {
+        Set<String> visited = new HashSet<>();
+        for (Go ancestor = go.getParent(); ancestor != null && visited.add(ancestor.getId()); ancestor = ancestor.getParent()) {
+            if (ancestor.getId().equals(go.getId())) {
+                throw new IllegalArgumentException("A Go cannot be its own ancestor");
             }
         }
     }
@@ -149,6 +172,24 @@ public class GoService {
             if (g.getParent() == null) roots.add(GoMapper.toTreeNode(g));
         }
         return roots;
+    }
+
+    /**
+     * Makes the Go's properties match {@code properties}. Existing keys are updated in place:
+     * Hibernate runs inserts before deletes, so replacing the row of a kept key would violate the
+     * unique {@code (go_id, prop_key)} constraint.
+     */
+    private void mergeCustomProperties(Go go, List<CustomPropertyDto> properties) {
+        Map<String, CustomPropertyDto> wanted = new LinkedHashMap<>();
+        for (CustomPropertyDto p : properties) wanted.put(p.key, p);
+
+        go.getCustomProperties().removeIf(existing -> !wanted.containsKey(existing.getKey()));
+        for (GoCustomProperty existing : go.getCustomProperties()) {
+            existing.setValue(wanted.remove(existing.getKey()).value);
+        }
+        for (CustomPropertyDto added : wanted.values()) {
+            go.getCustomProperties().add(GoMapper.toCustomProperty(go, added));
+        }
     }
 }
 

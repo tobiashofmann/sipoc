@@ -118,9 +118,9 @@ export class BusinessPartnerListComponent implements OnInit {
   load(): void {
     this.loading.set(true);
     this.error.set(null);
-    this.service.list().subscribe({
-      next: (page) => {
-        this.partners.set(page.content);
+    this.service.listAll().subscribe({
+      next: (partners) => {
+        this.partners.set(partners);
         this.loading.set(false);
       },
       error: () => {

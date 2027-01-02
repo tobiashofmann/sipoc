@@ -76,7 +76,7 @@
         <ui5-label>{{ 'gos.parent' | translate }}</ui5-label>
         <ui5-select class="block w-full" [value]="editParentId" (change)="editParentId = $any($event.target).value">
           <ui5-option value="" [selected]="editParentId === ''">{{ 'common.topLevel' | translate }}</ui5-option>
-          @for (option of parentOptions(); track option.id) {
+          @for (option of selectableParents(); track option.id) {
             <ui5-option [value]="option.id" [selected]="editParentId === option.id">{{ option.name }}</ui5-option>
           }
         </ui5-select>

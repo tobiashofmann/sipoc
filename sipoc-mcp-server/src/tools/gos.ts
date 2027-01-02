@@ -3,6 +3,7 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { idParam } from "./idParam.js";
 import { registerCrudTools } from "./crudFactory.js";
 import { apiGet, handleApiError } from "../services/apiClient.js";
 import { toolResult, errorResult } from "../format.js";
@@ -61,7 +62,7 @@ export function registerGoTools(server: McpServer): void {
     {
       title: "Get a Go node's hierarchy",
       description: `Returns a single Go node along with its ancestor chain (up to the root) and its descendant subtree.`,
-      inputSchema: { goId: z.string().min(1).describe("The Go node id") },
+      inputSchema: { goId: idParam("The Go node id") },
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async ({ goId }) => {

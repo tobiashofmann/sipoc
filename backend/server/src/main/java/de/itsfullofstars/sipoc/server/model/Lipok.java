@@ -56,6 +56,9 @@ public class Lipok extends Auditable {
     @OrderBy("number ASC")
     private List<LipokComment> comments = new ArrayList<>();
 
+    /** Highest comment number ever assigned; {@code null} for Lipoks without comments or saved before this column existed. */
+    private Integer lastCommentNumber;
+
     public Lipok() {}
 
     @PrePersist
@@ -77,5 +80,11 @@ public class Lipok extends Auditable {
     public List<LipokOutput> getOutputs() { return outputs; }
     public List<LipokCustomer> getCustomers() { return customers; }
     public List<LipokComment> getComments() { return comments; }
+
+    /** Returns the next free comment number, at least {@code minimum}, and remembers it as used. */
+    public int claimCommentNumber(int minimum) {
+        lastCommentNumber = lastCommentNumber == null ? minimum : Math.max(minimum, lastCommentNumber + 1);
+        return lastCommentNumber;
+    }
 }
 

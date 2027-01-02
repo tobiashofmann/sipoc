@@ -100,7 +100,7 @@ the standard audit fields (`createdAt`/`createdBy`/`updatedAt`/`updatedBy`).
 | --- | --- | --- |
 | id | Long (auto-increment) | yes |
 | lipok | Lipok (FK) | yes |
-| number | Integer — 1-based, sequential **per Lipok** (1, 2, 3, …); assigned on creation as `max(existing) + 1`, never reused | yes |
+| number | Integer — 1-based, sequential **per Lipok** (1, 2, 3, …); assigned on creation, never reused (the Lipok remembers the highest number assigned) | yes |
 | content | String (≤4000), Markdown source | yes |
 
 The frontend renders `content` from Markdown to sanitized HTML for display; simple formatting

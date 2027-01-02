@@ -37,5 +37,6 @@ public class GoCustomProperty {
     public void setGo(Go go) { this.go = go; }
     public String getKey() { return key; }
     public String getValue() { return value; }
+    public void setValue(String value) { this.value = value; }
 }
 

@@ -135,8 +135,8 @@ export class GoDetailComponent implements OnChanges {
     this.editCustomProps = go.customProperties.map((p) => ({ ...p }));
     this.editing.set(true);
 
-    this.service.list(0, 100).subscribe({
-      next: (page) => this.parentOptions.set(page.content.filter((g) => g.id !== this.id)),
+    this.service.listAll().subscribe({
+      next: (gos) => this.parentOptions.set(gos.filter((g) => g.id !== this.id)),
     });
   }
 

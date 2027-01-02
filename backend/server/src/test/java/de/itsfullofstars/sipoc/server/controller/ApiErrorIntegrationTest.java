@@ -10,6 +10,7 @@ import java.util.Map;
 
 import static org.hamcrest.Matchers.startsWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -72,6 +73,12 @@ class ApiErrorIntegrationTest extends ApiTestSupport {
         send(HttpMethod.POST, "/api/lipoks/" + lipok + "/suppliers/unknown", null)
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.detail").value("Supplier not found"));
+    }
+
+    /** The API docs also read this exception handler, which needs a springdoc version made for Spring Boot 4. */
+    @Test
+    void apiDocs_areGenerated() throws Exception {
+        assertTrue(get("/v3/api-docs").get("paths").has("/api/lipoks/{id}"));
     }
 
     @Test

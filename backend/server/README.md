@@ -1,6 +1,6 @@
 ﻿# SIPOCs backend (`backend/server`)
 
-Java/Spring Boot REST API for the SIPOCs application â€” persistence, the domain model (SIPOC
+Java/Spring Boot REST API for the SIPOCs application — persistence, the domain model (SIPOC
 instances and their suppliers/inputs/process steps/outputs/customers, plus the master data behind
 them), and everything the frontend and the [`sipoc-mcp-server`](../../sipoc-mcp-server) talk to
 over HTTP. See the root [`README.md`](../../README.md) for the project as a whole and
@@ -9,7 +9,7 @@ over HTTP. See the root [`README.md`](../../README.md) for the project as a whol
 ## Requirements
 
 - Java 25 (`brew install openjdk@25` on macOS if you don't have it)
-- No local Maven install needed â€” use the bundled wrapper (`./mvnw`)
+- No local Maven install needed — use the bundled wrapper (`./mvnw`)
 
 ## Running it
 
@@ -40,14 +40,14 @@ Selected via a Spring profile (`spring.profiles.active`, default `h2`); see
 SPRING_PROFILES_ACTIVE=postgresql DB_HOST=localhost DB_PASSWORD=... ./mvnw spring-boot:run
 ```
 
-All three JDBC drivers are always on the classpath â€” only the active profile's datasource URL
+All three JDBC drivers are always on the classpath — only the active profile's datasource URL
 decides which one is actually used. Schema is always derived from the JPA entities
-(`spring.jpa.hibernate.ddl-auto=update`) â€” there are no migration files on any profile.
+(`spring.jpa.hibernate.ddl-auto=update`) — there are no migration files on any profile.
 
 ### Running from the repo root
 
 `../../sipoc.sh start` starts the backend *and* frontend together (plus mock-data seeding) in one
-command â€” see the root README. There's no script for starting just the backend on its own; use
+command — see the root README. There's no script for starting just the backend on its own; use
 `./mvnw spring-boot:run` directly for that.
 
 ## Docker
@@ -64,7 +64,7 @@ docker run -p 8080:8080 \
 ```
 
 For the backend *and* frontend together, with an optional MySQL/PostgreSQL container included, use
-`docker compose` from the repo root instead â€” see the root [`README.md`](../../README.md#quick-start-docker).
+`docker compose` from the repo root instead — see the root [`README.md`](../../README.md#quick-start-docker).
 
 ## Special commands
 
@@ -75,7 +75,7 @@ For the backend *and* frontend together, with an optional MySQL/PostgreSQL conta
 ./mvnw javadoc:javadoc                # generate Javadoc -> target/reports/apidocs/index.html
 ```
 
-**Loading mock/test data** â€” CSV-based seed data lives in [`../../tests/`](../../tests); with the
+**Loading mock/test data** — CSV-based seed data lives in [`../../tests/`](../../tests); with the
 backend running:
 
 ```sh
@@ -88,9 +88,9 @@ See [`tests/README.md`](../../tests/README.md) for what each CSV represents.
 
 ## Code layout
 
-Package root `de.itsfullofstars.sipoc.server`, layered as `model/` (JPA entities) â†’ `repository/`
-(Spring Data JPA) â†’ `service/` (business logic, including the cross-entity constraints
-`SCHEMA.md` describes) â†’ `mapper/` (entity â‡„ DTO conversion) â†’ `controller/` (REST endpoints), one
+Package root `de.itsfullofstars.sipoc.server`, layered as `model/` (JPA entities) → `repository/`
+(Spring Data JPA) → `service/` (business logic, including the cross-entity constraints
+`SCHEMA.md` describes) → `mapper/` (entity ⇄ DTO conversion) → `controller/` (REST endpoints), one
 file/class per aggregate or entity in each layer. See [`SCHEMA.md`](../../SCHEMA.md) before making
 model/API changes, and `CLAUDE.md` at the repo root for the full contributor workflow.
 

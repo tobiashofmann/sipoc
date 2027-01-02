@@ -126,12 +126,12 @@ export function registerLipokTools(server: McpServer): void {
     "sipoc_lipok_link_input",
     {
       title: "Set an input's supplier/process-step link",
-      description: `Sets which supplier delivers, and/or which process step consumes, a specific input already attached to a Lipok. Addressed by lipokInputId (the join row id, found in a LipokDto's inputs[].lipokInputId), not the raw input id. The referenced supplier/process-step must already be attached to the same Lipok.`,
+      description: `Sets which supplier delivers, and/or which process step consumes, a specific input already attached to a Lipok. Addressed by lipokInputId (the join row id, found in a LipokDto's inputs[].lipokInputId), not the raw input id. The referenced supplier/process-step must already be attached to the same Lipok. This replaces both links: omitting supplierId or processStepId removes that link, so pass the current value of a link you want to keep.`,
       inputSchema: {
         lipokId: z.string().min(1).describe("The Lipok id"),
         lipokInputId: z.number().int().describe("The LipokInput join-row id (from LipokDto.inputs[].lipokInputId)"),
-        supplierId: z.string().optional().describe("Business partner id of the supplier that delivers this input; must already be attached to this Lipok as a supplier"),
-        processStepId: z.string().optional().describe("Process step id that consumes this input; must already be attached to this Lipok"),
+        supplierId: z.string().optional().describe("Business partner id of the supplier that delivers this input; must already be attached to this Lipok as a supplier. Omit to remove the link"),
+        processStepId: z.string().optional().describe("Process step id that consumes this input; must already be attached to this Lipok. Omit to remove the link"),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
@@ -149,11 +149,11 @@ export function registerLipokTools(server: McpServer): void {
     "sipoc_lipok_link_output",
     {
       title: "Set an output's producing process-step link",
-      description: `Sets which process step produced a specific output already attached to a Lipok. Addressed by lipokOutputId (from LipokDto.outputs[].lipokOutputId). The referenced process step must already be attached to the same Lipok.`,
+      description: `Sets which process step produced a specific output already attached to a Lipok. Addressed by lipokOutputId (from LipokDto.outputs[].lipokOutputId). The referenced process step must already be attached to the same Lipok. Omitting processStepId removes the existing link.`,
       inputSchema: {
         lipokId: z.string().min(1).describe("The Lipok id"),
         lipokOutputId: z.number().int().describe("The LipokOutput join-row id (from LipokDto.outputs[].lipokOutputId)"),
-        processStepId: z.string().optional().describe("Process step id that produced this output; must already be attached to this Lipok"),
+        processStepId: z.string().optional().describe("Process step id that produced this output; must already be attached to this Lipok. Omit to remove the link"),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },

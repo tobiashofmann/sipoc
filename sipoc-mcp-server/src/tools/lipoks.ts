@@ -12,9 +12,9 @@ import { apiPost, apiPatch, apiDelete, apiGetBinary, handleApiError } from "../s
 import { toolResult, errorResult } from "../format.js";
 import type { LipokDto } from "../types.js";
 
-/** Writes a downloaded export zip to a temp file and returns its path, since MCP tool results are text/JSON, not binary. */
-async function saveZip(buffer: ArrayBuffer, filenameHint: string): Promise<string> {
-  const path = join(tmpdir(), `${filenameHint}-${Date.now()}.zip`);
+/** Writes a downloaded export to a temp file and returns its path, since MCP tool results are text/JSON, not files. */
+async function saveExport(buffer: ArrayBuffer, filenameHint: string, extension: "zip" | "md"): Promise<string> {
+  const path = join(tmpdir(), `${filenameHint}-${Date.now()}.${extension}`);
   await writeFile(path, Buffer.from(buffer));
   return path;
 }
@@ -314,7 +314,7 @@ export function registerLipokTools(server: McpServer): void {
     async () => {
       try {
         const buffer = await apiGetBinary("/lipoks/export");
-        const path = await saveZip(buffer, "sipoc-export-all");
+        const path = await saveExport(buffer, "sipoc-export-all", "zip");
         return toolResult({ path, bytes: buffer.byteLength });
       } catch (error) {
         return errorResult(handleApiError(error, "Lipok export"));
@@ -325,15 +325,15 @@ export function registerLipokTools(server: McpServer): void {
   server.registerTool(
     "sipoc_lipok_export_one",
     {
-      title: "Export a single Lipok as Markdown (zip)",
-      description: `Downloads a zip archive containing the Markdown export of one Lipok, saves it to a local temp file, and returns its path and size.`,
+      title: "Export a single Lipok as Markdown",
+      description: `Downloads the Markdown export of one Lipok, saves it to a local .md temp file, and returns its path and size.`,
       inputSchema: { lipokId: z.string().min(1).describe("The Lipok id") },
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async ({ lipokId }) => {
       try {
         const buffer = await apiGetBinary(`/lipoks/${lipokId}/export`);
-        const path = await saveZip(buffer, `sipoc-export-${lipokId}`);
+        const path = await saveExport(buffer, `sipoc-export-${lipokId}`, "md");
         return toolResult({ path, bytes: buffer.byteLength });
       } catch (error) {
         return errorResult(handleApiError(error, "Lipok"));

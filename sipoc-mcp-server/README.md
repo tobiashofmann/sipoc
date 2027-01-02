@@ -32,7 +32,7 @@ One tool group per backend controller in `SCHEMA.md`:
 - `sipoc_lipok_*` — CRUD, attach/detach of suppliers/inputs/process-steps/outputs/customers/gos,
   fine-grained links (`sipoc_lipok_link_input` / `_link_output` / `_link_process_step`), output
   customer links, comments, and Markdown export (`sipoc_lipok_export_all` / `_export_one`, which
-  save the returned zip to a local temp file and return its path)
+  save the returned zip or Markdown file to a local temp file and return its path)
 
 ## MCP client configuration
 

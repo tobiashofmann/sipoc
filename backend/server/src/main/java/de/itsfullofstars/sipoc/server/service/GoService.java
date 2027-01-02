@@ -54,7 +54,7 @@ public class GoService {
     @Transactional
     public Go create(GoCreateDto dto) {
         Go e = GoMapper.toEntity(dto);
-        if (dto.parentId != null) repo.findById(dto.parentId).ifPresent(e::setParent);
+        if (dto.parentId != null) e.setParent(findParent(dto.parentId));
         if (dto.customProperties != null) {
             validateUniqueKeys(dto.customProperties);
             for (CustomPropertyDto p : dto.customProperties) {
@@ -71,6 +71,10 @@ public class GoService {
             dto.lipokUsages = findLipokUsages(id);
             return dto;
         });
+    }
+
+    private Go findParent(String parentId) {
+        return repo.findById(parentId).orElseThrow(() -> new IllegalArgumentException("Parent Go not found: " + parentId));
     }
 
     @Transactional(readOnly = true)
@@ -117,7 +121,7 @@ public class GoService {
         if (dto.name != null) e.setName(dto.name);
         if (dto.description != null) e.setDescription(dto.description);
         if (dto.category != null) e.setCategory(dto.category);
-        if (dto.parentId != null) repo.findById(dto.parentId).ifPresent(e::setParent);
+        if (dto.parentId != null) e.setParent(findParent(dto.parentId));
         if (dto.type != null) e.setType(dto.type);
         if (dto.parentId != null) rejectHierarchyCycle(e);
         if (dto.importance != null) e.setImportance(dto.importance);

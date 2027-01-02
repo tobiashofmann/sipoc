@@ -3,6 +3,7 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { idParam } from "./idParam.js";
 import { registerCrudTools } from "./crudFactory.js";
 import { apiPost, apiDelete, handleApiError } from "../services/apiClient.js";
 import { toolResult, errorResult } from "../format.js";
@@ -29,8 +30,8 @@ export function registerBusinessPartnerTools(server: McpServer): void {
       title: "Link Business Partner to Input",
       description: `Links a business partner to an input (BusinessPartnerInput join), independent of any Lipok. This is a general capability link, not a per-Lipok attachment — idempotent, no body.`,
       inputSchema: {
-        partnerId: z.string().min(1).describe("The business partner id"),
-        inputId: z.string().min(1).describe("The input id"),
+        partnerId: idParam("The business partner id"),
+        inputId: idParam("The input id"),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
@@ -50,8 +51,8 @@ export function registerBusinessPartnerTools(server: McpServer): void {
       title: "Unlink Business Partner from Input",
       description: `Removes the BusinessPartnerInput link between a business partner and an input.`,
       inputSchema: {
-        partnerId: z.string().min(1).describe("The business partner id"),
-        inputId: z.string().min(1).describe("The input id"),
+        partnerId: idParam("The business partner id"),
+        inputId: idParam("The input id"),
       },
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     },

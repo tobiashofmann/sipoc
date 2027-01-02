@@ -3,6 +3,7 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z, ZodRawShape } from "zod";
+import { idParam } from "./idParam.js";
 import { apiGet, apiPost, apiPatch, apiDelete, handleApiError } from "../services/apiClient.js";
 import { formatPage, toolResult, errorResult, SpringPage } from "../format.js";
 import { DEFAULT_PAGE_SIZE } from "../constants.js";
@@ -52,7 +53,7 @@ export function registerCrudTools(server: McpServer, config: CrudEntityConfig): 
     {
       title: `Get ${displayName}`,
       description: `Fetches a single ${displayName} by id, including all its fields.`,
-      inputSchema: { id: z.string().min(1).describe(`The ${displayName} id`) },
+      inputSchema: { id: idParam(`The ${displayName} id`) },
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async ({ id }) => {
@@ -88,7 +89,7 @@ export function registerCrudTools(server: McpServer, config: CrudEntityConfig): 
     {
       title: `Update ${displayName}`,
       description: `Partially updates an existing ${displayName} — only the fields you pass are changed.`,
-      inputSchema: { id: z.string().min(1).describe(`The ${displayName} id`), ...updateShape },
+      inputSchema: { id: idParam(`The ${displayName} id`), ...updateShape },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async ({ id, ...patch }) => {
@@ -106,7 +107,7 @@ export function registerCrudTools(server: McpServer, config: CrudEntityConfig): 
     {
       title: `Delete ${displayName}`,
       description: `Deletes a ${displayName} by id. This cannot be undone — any Lipok attachments referencing it may also be affected.`,
-      inputSchema: { id: z.string().min(1).describe(`The ${displayName} id`) },
+      inputSchema: { id: idParam(`The ${displayName} id`) },
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     },
     async ({ id }) => {

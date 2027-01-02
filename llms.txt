@@ -1,0 +1,56 @@
+# SIPOCs
+
+> SIPOCs is an open source web application for managing SIPOC diagrams (Supplier, Input, Process, Output, Customer), a tool for process improvement and business analysis. It consists of a Spring Boot REST API, an Angular web UI and an MCP server that lets LLM clients read and edit the diagrams.
+
+Repository: https://github.com/tobiashofmann/sipoc (Apache License 2.0)
+
+Terms used in the code, API and documentation:
+
+- **Lipok**: one SIPOC diagram. LIPOK is the German name for SIPOC (Lieferant, Input, Prozess, Output, Kunde). The API path is `/api/lipoks`.
+- **Go**: a business object (German: Geschäftsobjekt) in a hierarchy, which can be assigned to Lipoks. It has nothing to do with the Go programming language.
+- **Business partner**: a supplier or customer. The role is set per Lipok, so the same partner can be both.
+
+Technology:
+
+- Backend (`backend/server`): Java 25, Spring Boot 4, Spring Data JPA; H2 (default), MySQL or PostgreSQL
+- Frontend (`frontend/sipoc-ui`): Angular 22, SAP UI5 Web Components, Tailwind CSS 4; German and English
+- MCP server (`sipoc-mcp-server`): Node.js, TypeScript, stdio transport
+
+Running it:
+
+- `./sipoc.sh start` (Windows: `sipoc.bat start`) starts backend and frontend and loads German sample data. It requires Java 25 and Node.js 24. `SIPOC_LANG=EN ./sipoc.sh start` loads English sample data.
+- `docker compose up --build` starts both in containers, without sample data.
+- Frontend: http://localhost:4200, REST API: http://localhost:8080/api, Swagger UI: http://localhost:8080/swagger-ui/index.html
+
+Important limits:
+
+- The API has no authentication. Do not expose it to an untrusted network.
+- The default H2 database is in memory, so all data is lost on restart. Use MySQL or PostgreSQL to keep data.
+- Rules between entities are enforced by the backend services, not by the database. Change data through the REST API or the MCP server, not with SQL.
+- The Markdown export always uses German headings.
+
+## Documentation
+
+- [README](https://raw.githubusercontent.com/tobiashofmann/sipoc/main/README.md): overview, setup, Docker, database selection, MCP client configuration and Markdown export
+- [Data model and REST API](https://raw.githubusercontent.com/tobiashofmann/sipoc/main/SCHEMA.md): all entities, rules and endpoints; read this before using or changing the API
+- [Architecture decisions](https://raw.githubusercontent.com/tobiashofmann/sipoc/main/docs/adr/README.md): index of the decision records for stack, data model and design
+
+## Components
+
+- [Backend](https://raw.githubusercontent.com/tobiashofmann/sipoc/main/backend/server/README.md): running, testing and configuring the REST API
+- [Frontend](https://raw.githubusercontent.com/tobiashofmann/sipoc/main/frontend/sipoc-ui/README.md): running, testing and translating the web UI
+- [MCP server](https://raw.githubusercontent.com/tobiashofmann/sipoc/main/sipoc-mcp-server/README.md): available tools and client setup
+- [Sample data](https://raw.githubusercontent.com/tobiashofmann/sipoc/main/tests/README.md): CSV files and the script that loads them
+
+## Development
+
+- [Contributing](https://raw.githubusercontent.com/tobiashofmann/sipoc/main/CONTRIBUTING.md): workflow, build, test and lint commands
+- [Guidance for coding agents](https://raw.githubusercontent.com/tobiashofmann/sipoc/main/CLAUDE.md): commands, architecture notes and conventions
+- [Test cases](https://raw.githubusercontent.com/tobiashofmann/sipoc/main/docs/TESTCASES.md): functional test cases and their coverage
+- [Security policy](https://raw.githubusercontent.com/tobiashofmann/sipoc/main/SECURITY.md): how to report a vulnerability
+
+## Optional
+
+- [SIPOC template](https://raw.githubusercontent.com/tobiashofmann/sipoc/main/SIPOC_TEMPLATE.md): blank SIPOC in Markdown
+- [Example export](https://raw.githubusercontent.com/tobiashofmann/sipoc/main/docs/example-export.md): Markdown export of a procurement process, in German
+- [Website](https://tobiashofmann.github.io/sipoc/): project overview with screenshots

@@ -91,7 +91,10 @@ public class GoService {
             return List.of();
         }
         Go root = go;
+        Set<String> visited = new HashSet<>();
         while (root.getParent() != null) {
+            // Cycles are rejected on write, but older data may still contain one.
+            if (!visited.add(root.getId())) throw new IllegalStateException("Go hierarchy contains a cycle");
             root = root.getParent();
         }
         return List.of(GoMapper.toTreeNode(root));
@@ -105,6 +108,7 @@ public class GoService {
         if (dto.category != null) e.setCategory(dto.category);
         if (dto.parentId != null) repo.findById(dto.parentId).ifPresent(e::setParent);
         if (dto.type != null) e.setType(dto.type);
+        if (dto.parentId != null) rejectHierarchyCycle(e);
         if (dto.importance != null) e.setImportance(dto.importance);
         if (dto.criticality != null) e.setCriticality(dto.criticality);
         if (dto.customProperties != null) {
@@ -125,6 +129,16 @@ public class GoService {
         for (CustomPropertyDto p : properties) {
             if (!seen.add(p.key)) {
                 throw new IllegalArgumentException("Duplicate custom property key: " + p.key);
+            }
+        }
+    }
+
+    /** Walks up from {@code go} and fails if the walk leads back to it. */
+    private void rejectHierarchyCycle(Go go) {
+        Set<String> visited = new HashSet<>();
+        for (Go ancestor = go.getParent(); ancestor != null && visited.add(ancestor.getId()); ancestor = ancestor.getParent()) {
+            if (ancestor.getId().equals(go.getId())) {
+                throw new IllegalArgumentException("A Go cannot be its own ancestor");
             }
         }
     }

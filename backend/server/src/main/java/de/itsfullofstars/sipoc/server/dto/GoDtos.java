@@ -3,6 +3,9 @@
 
 package de.itsfullofstars.sipoc.server.dto;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import de.itsfullofstars.sipoc.server.model.BoType;
 import de.itsfullofstars.sipoc.server.model.Criticality;
 import de.itsfullofstars.sipoc.server.model.Importance;
@@ -18,8 +21,8 @@ import java.util.List;
 public class GoDtos {
 
     public static class CustomPropertyDto {
-        public String key;
-        public String value;
+        @NotBlank @Size(max = 255) public String key;
+        @Size(max = 2000) public String value;
     }
 
     public static class GoListItemDto {
@@ -50,25 +53,25 @@ public class GoDtos {
     }
 
     public static class GoCreateDto {
-        public String name;
-        public String description;
-        public String category;
+        @NotBlank @Size(max = 255) public String name;
+        @Size(max = 2000) public String description;
+        @Size(max = 255) public String category;
         public String parentId;
         public BoType type;
         public Importance importance;
         public Criticality criticality;
-        public List<CustomPropertyDto> customProperties;
+        public List<@Valid CustomPropertyDto> customProperties;
     }
 
     public static class GoUpdateDto {
-        public String name;
-        public String description;
-        public String category;
+        @Size(min = 1, max = 255) public String name;
+        @Size(max = 2000) public String description;
+        @Size(max = 255) public String category;
         public String parentId;
         public BoType type;
         public Importance importance;
         public Criticality criticality;
-        public List<CustomPropertyDto> customProperties;
+        public List<@Valid CustomPropertyDto> customProperties;
     }
 
     public static class GoTreeNodeDto {

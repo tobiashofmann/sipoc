@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -120,7 +121,7 @@ public class BusinessPartnerService {
 
     @Transactional
     public BusinessPartnerDtos.BusinessPartnerDto updatePatch(String id, BusinessPartnerDtos.BusinessPartnerUpdateDto dto) {
-        BusinessPartner entity = repository.findById(id).orElseThrow(() -> new RuntimeException("Business partner not found"));
+        BusinessPartner entity = repository.findById(id).orElseThrow(() -> new NoSuchElementException("Business partner not found"));
         if (dto.name != null) entity.setName(dto.name);
         if (dto.description != null) entity.setDescription(dto.description);
         BusinessPartner saved = repository.save(entity);
@@ -134,8 +135,8 @@ public class BusinessPartnerService {
 
     @Transactional
     public BusinessPartnerDtos.BusinessPartnerDto addInput(String partnerId, String inputId) {
-        BusinessPartner partner = repository.findById(partnerId).orElseThrow(() -> new RuntimeException("Business partner not found"));
-        Input input = inputRepository.findById(inputId).orElseThrow(() -> new RuntimeException("Input not found"));
+        BusinessPartner partner = repository.findById(partnerId).orElseThrow(() -> new NoSuchElementException("Business partner not found"));
+        Input input = inputRepository.findById(inputId).orElseThrow(() -> new NoSuchElementException("Input not found"));
         boolean alreadyLinked = partner.getInputs().stream().anyMatch(bpi -> bpi.getInput().getId().equals(inputId));
         if (!alreadyLinked) {
             partner.getInputs().add(new BusinessPartnerInput(partner, input));
@@ -146,7 +147,7 @@ public class BusinessPartnerService {
 
     @Transactional
     public BusinessPartnerDtos.BusinessPartnerDto removeInput(String partnerId, String inputId) {
-        BusinessPartner partner = repository.findById(partnerId).orElseThrow(() -> new RuntimeException("Business partner not found"));
+        BusinessPartner partner = repository.findById(partnerId).orElseThrow(() -> new NoSuchElementException("Business partner not found"));
         partner.getInputs().removeIf(bpi -> bpi.getInput().getId().equals(inputId));
         BusinessPartner saved = repository.save(partner);
         return BusinessPartnerMapper.toDetail(saved);

@@ -31,7 +31,8 @@ import java.util.function.ObjIntConsumer;
  * process-step predecessor chain), and comments. This is also where the cross-entity constraints
  * from SCHEMA.md are enforced (a link may only reference an entity already attached to the same
  * Lipok) and where detaching an entity cascades to clear any links that referenced it, since none
- * of this is expressed at the DB level.
+ * of this is expressed at the DB level. Attaching something that is already attached to the same
+ * column is a no-op, because reorder and detach address entries by the referenced entity's id.
  */
 @Service
 public class LipokService {
@@ -99,7 +100,9 @@ public class LipokService {
         Lipok lipok = lipokRepository.findById(lipokId).orElseThrow(() -> new RuntimeException("Lipok not found"));
         BusinessPartner supplier = businessPartnerRepository.findById(supplierId).orElseThrow(() -> new RuntimeException("Supplier not found"));
         LipokSupplier ls = new LipokSupplier(lipok, supplier, position != null ? position : lipok.getSuppliers().size());
-        lipok.getSuppliers().add(ls);
+        if (lipok.getSuppliers().stream().noneMatch(x -> x.getSupplier().getId().equals(supplierId))) {
+            lipok.getSuppliers().add(ls);
+        }
         Lipok saved = lipokRepository.save(lipok);
         return LipokMapper.toDetail(saved);
     }
@@ -109,7 +112,9 @@ public class LipokService {
         Lipok lipok = lipokRepository.findById(lipokId).orElseThrow(() -> new RuntimeException("Lipok not found"));
         Input input = inputRepository.findById(inputId).orElseThrow(() -> new RuntimeException("Input not found"));
         LipokInput li = new LipokInput(lipok, input, position != null ? position : lipok.getInputs().size());
-        lipok.getInputs().add(li);
+        if (lipok.getInputs().stream().noneMatch(x -> x.getInput().getId().equals(inputId))) {
+            lipok.getInputs().add(li);
+        }
         Lipok saved = lipokRepository.save(lipok);
         return LipokMapper.toDetail(saved);
     }
@@ -119,7 +124,9 @@ public class LipokService {
         Lipok lipok = lipokRepository.findById(lipokId).orElseThrow(() -> new RuntimeException("Lipok not found"));
         ProcessStep ps = processStepRepository.findById(processStepId).orElseThrow(() -> new RuntimeException("ProcessStep not found"));
         LipokProcessStep lps = new LipokProcessStep(lipok, ps, position != null ? position : lipok.getProcessSteps().size());
-        lipok.getProcessSteps().add(lps);
+        if (lipok.getProcessSteps().stream().noneMatch(x -> x.getProcessStep().getId().equals(processStepId))) {
+            lipok.getProcessSteps().add(lps);
+        }
         Lipok saved = lipokRepository.save(lipok);
         return LipokMapper.toDetail(saved);
     }
@@ -129,7 +136,9 @@ public class LipokService {
         Lipok lipok = lipokRepository.findById(lipokId).orElseThrow(() -> new RuntimeException("Lipok not found"));
         Output output = outputRepository.findById(outputId).orElseThrow(() -> new RuntimeException("Output not found"));
         LipokOutput lo = new LipokOutput(lipok, output, position != null ? position : lipok.getOutputs().size());
-        lipok.getOutputs().add(lo);
+        if (lipok.getOutputs().stream().noneMatch(x -> x.getOutput().getId().equals(outputId))) {
+            lipok.getOutputs().add(lo);
+        }
         Lipok saved = lipokRepository.save(lipok);
         return LipokMapper.toDetail(saved);
     }
@@ -173,7 +182,9 @@ public class LipokService {
         Lipok lipok = lipokRepository.findById(lipokId).orElseThrow(() -> new RuntimeException("Lipok not found"));
         BusinessPartner customer = businessPartnerRepository.findById(customerId).orElseThrow(() -> new RuntimeException("Customer not found"));
         LipokCustomer lc = new LipokCustomer(lipok, customer, position != null ? position : lipok.getCustomers().size());
-        lipok.getCustomers().add(lc);
+        if (lipok.getCustomers().stream().noneMatch(x -> x.getCustomer().getId().equals(customerId))) {
+            lipok.getCustomers().add(lc);
+        }
         Lipok saved = lipokRepository.save(lipok);
         return LipokMapper.toDetail(saved);
     }

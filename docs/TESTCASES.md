@@ -15,7 +15,7 @@ implements it, the test technology, and whether it is covered yet.
 | **Status** | ✔ = implemented, **X** = not covered yet |
 
 Run: backend `cd backend/server && ./mvnw test`, frontend `cd frontend/sipoc-ui && npm test`.
-Current coverage: 6 implemented tests, the rest of the list is open.
+The Status column shows what is covered so far.
 
 ## Backend
 
@@ -27,10 +27,10 @@ the services, not in the DB (ADR 0007), so they can only be verified through the
 | ID | Functional test | Description (why / what) | Test script | Unit | UI | Integration | Status |
 | --- | --- | --- | --- | :-: | :-: | :-: | :-: |
 | BE-001 | Application context starts | Safety net: wiring, JPA mapping and H2 profile are valid, the app boots. | `ServerApplicationTests#contextLoads` | | | ✔ | ✔ |
-| BE-002 | Create and read master data | Business partners, inputs, process steps, outputs, Gos and Lipoks can be created (`201`) and read back by id. | `*ControllerIntegrationTest#create_andGetById` *(planned)* | | | ✔ | X |
-| BE-003 | Partial update (PATCH) | On `*UpdateDto`, `null` means "leave unchanged", not "clear". Prevents accidentally wiping fields. | `*ControllerIntegrationTest#patch_nullFieldsStayUnchanged` *(planned)* | | | ✔ | X |
-| BE-004 | Delete master data | `DELETE /{id}` removes the entity; a following `GET` returns `404`. | `*ControllerIntegrationTest#delete_removesEntity` *(planned)* | | | ✔ | X |
-| BE-005 | Paginated list | `GET /` returns a page, `page`/`size` are respected. | `*ControllerIntegrationTest#list_isPaginated` *(planned)* | | | ✔ | X |
+| BE-002 | Create and read master data | Business partners, inputs, process steps, outputs, Gos and Lipoks can be created (`201`) and read back by id. | `MasterDataIntegrationTest#crud_createReadPatchDelete` | | | ✔ | ✔ |
+| BE-003 | Partial update (PATCH) | On `*UpdateDto`, `null` means "leave unchanged", not "clear". Prevents accidentally wiping fields. | `MasterDataIntegrationTest#crud_createReadPatchDelete` | | | ✔ | ✔ |
+| BE-004 | Delete master data | `DELETE /{id}` removes the entity; a following `GET` returns `404`. | `MasterDataIntegrationTest#crud_createReadPatchDelete` | | | ✔ | ✔ |
+| BE-005 | Paginated list | `GET /` returns a page, `page`/`size` are respected. | `MasterDataIntegrationTest#list_isPaginated` | | | ✔ | ✔ |
 | BE-006 | Audit fields | `createdAt`/`updatedAt` are set on insert, `updatedAt` changes on update, `createdAt` does not; `createdBy`/`updatedBy` default to `system`. | `AuditIntegrationTest#audit_setOnCreateAndRefreshedOnUpdate` *(planned)* | | | ✔ | X |
 | BE-007 | Unknown id returns 404 | `GET`/`PATCH`/`DELETE` with a non-existent id gives a clean error, not a 500. | `*ControllerIntegrationTest#unknownId_returns404` *(planned)* | | | ✔ | X |
 
@@ -38,7 +38,7 @@ the services, not in the DB (ADR 0007), so they can only be verified through the
 
 | ID | Functional test | Description (why / what) | Test script | Unit | UI | Integration | Status |
 | --- | --- | --- | --- | :-: | :-: | :-: | :-: |
-| BE-010 | Link/unlink partner ↔ input | `POST/DELETE /business-partners/{p}/inputs/{i}` is idempotent: a second call changes nothing and does not fail. | `BusinessPartnerIntegrationTest#linkInput_isIdempotent` *(planned)* | | | ✔ | X |
+| BE-010 | Link/unlink partner ↔ input | `POST/DELETE /business-partners/{p}/inputs/{i}` is idempotent: a second call changes nothing and does not fail. | `MasterDataIntegrationTest#partnerInputLink_isIdempotent` | | | ✔ | ✔ |
 | BE-011 | `lipokUsages` in partner detail | The partner detail lists each Lipok the partner is attached to, with `inputs` (as supplier) and/or `outputs` (as customer), both possible on the same entry. | `BusinessPartnerIntegrationTest#detail_returnsLipokUsages` *(planned)* | | | ✔ | X |
 | BE-012 | Partner as supplier and customer in the same Lipok | There is no exclusivity between the roles (core data model decision). | `LipokIntegrationTest#partner_canBeSupplierAndCustomer` *(planned)* | | | ✔ | X |
 
@@ -47,7 +47,7 @@ the services, not in the DB (ADR 0007), so they can only be verified through the
 | ID | Functional test | Description (why / what) | Test script | Unit | UI | Integration | Status |
 | --- | --- | --- | --- | :-: | :-: | :-: | :-: |
 | BE-020 | Go tree | `GET /gos/tree` returns the full hierarchy as nested nodes. | `GoIntegrationTest#tree_returnsNestedNodes` *(planned)* | | | ✔ | X |
-| BE-021 | Go hierarchy of a node | `GET /gos/{id}/hierarchy` returns the node with its ancestor and descendant chain. | `GoIntegrationTest#hierarchy_returnsAncestorsAndDescendants` *(planned)* | | | ✔ | X |
+| BE-021 | Go hierarchy of a node | `GET /gos/{id}/hierarchy` returns the node with its ancestor and descendant chain. | `MasterDataIntegrationTest#go_hierarchyAndUsages` | | | ✔ | ✔ |
 | BE-022 | Duplicate custom property key rejected | `(go_id, key)` must be unique; a duplicate key is refused (`GoService`, `IllegalArgumentException`). | `GoServiceTest#duplicateCustomPropertyKey_isRejected` *(planned)* | ✔ | | | X |
 | BE-023 | Go enums | `type`, `importance` and `criticality` accept the documented values; invalid values are refused. | `GoIntegrationTest#invalidEnum_isRejected` *(planned)* | | | ✔ | X |
 
@@ -58,7 +58,7 @@ the services, not in the DB (ADR 0007), so they can only be verified through the
 | BE-030 | Attach entity to Lipok | `POST /lipoks/{id}/{suppliers\|inputs\|process-steps\|outputs\|customers}/{entityId}` creates the ordered join row. | `LipokAttachIntegrationTest#attach_createsJoinRow` *(planned)*; attaching is only used as setup in `LipokReorderIntegrationTest` | | | ✔ | X |
 | BE-031 | `position` on attach | Without `?position` the entity is appended; with `?position=n` it is inserted there. | `LipokAttachIntegrationTest#attach_respectsPosition` *(planned)* | | | ✔ | X |
 | BE-032 | Detach entity | `DELETE` removes the join row by the referenced entity id; detaching something not attached is an error. | `LipokAttachIntegrationTest#detach_removesJoinRow` *(planned)* | | | ✔ | X |
-| BE-033 | Detach cleans up links | Detaching a supplier/process step/customer manually removes the links that referenced it (input supplier, output customer links, predecessor). | `LipokAttachIntegrationTest#detach_cascadesLinkCleanup` *(planned)* | | | ✔ | X |
+| BE-033 | Detach cleans up links | Detaching a supplier/process step/customer manually removes the links that referenced it (input supplier, output customer links, predecessor). | `LipokLinkIntegrationTest#detach_cascadesLinkCleanup` | | | ✔ | ✔ |
 | BE-034 | Attach / detach Go | Link an existing Go, create and link a new Go in one call, detach a Go; detaching a Go that is not attached fails. | `LipokGoIntegrationTest#attachCreateDetach` *(planned)* | | | ✔ | X |
 
 ### Lipok: reorder
@@ -75,30 +75,30 @@ the services, not in the DB (ADR 0007), so they can only be verified through the
 
 | ID | Functional test | Description (why / what) | Test script | Unit | UI | Integration | Status |
 | --- | --- | --- | --- | :-: | :-: | :-: | :-: |
-| BE-050 | Input supplier must be part of the Lipok | `PATCH .../inputs/{id}/link` with a supplier that is not attached to this Lipok is refused. | `LipokLinkIntegrationTest#inputLink_rejectsForeignSupplier` *(planned)* | | | ✔ | X |
-| BE-051 | Input and output process step must be part of the Lipok | Same rule for `processStepId` on inputs and outputs. | `LipokLinkIntegrationTest#link_rejectsForeignProcessStep` *(planned)* | | | ✔ | X |
-| BE-052 | Link set and cleared | `supplierId`/`processStepId` can be set and cleared again; the `LipokDto` shows the result. | `LipokLinkIntegrationTest#inputLink_setAndClear` *(planned)* | | | ✔ | X |
-| BE-053 | Output customer must be part of the Lipok | `POST .../outputs/{id}/customers/{customerId}` only for partners attached as customer. | `LipokLinkIntegrationTest#outputCustomer_rejectsForeignPartner` *(planned)* | | | ✔ | X |
-| BE-054 | Add and remove output customer | A customer link can be added and removed; `customerIds` in the DTO follows. | `LipokLinkIntegrationTest#outputCustomer_addAndRemove` *(planned)* | | | ✔ | X |
-| BE-055 | Process step cannot be its own predecessor | `predecessorId` pointing at itself is refused. | `LipokServiceTest#predecessor_self_isRejected` *(planned)* | ✔ | | ✔ | X |
-| BE-056 | Predecessor cycle detection | A predecessor that would form a cycle (A→B→C→A) is refused. | `LipokServiceTest#predecessor_cycle_isRejected` *(planned)* | ✔ | | ✔ | X |
-| BE-057 | Predecessor chain valid | A valid chain can be built and changed; `null` makes a step the start step. | `LipokLinkIntegrationTest#predecessor_validChain` *(planned)* | | | ✔ | X |
+| BE-050 | Input supplier must be part of the Lipok | `PATCH .../inputs/{id}/link` with a supplier that is not attached to this Lipok is refused. | `LipokLinkIntegrationTest#inputLink_rejectsForeignSupplier` | | | ✔ | ✔ |
+| BE-051 | Input and output process step must be part of the Lipok | Same rule for `processStepId` on inputs and outputs. | `LipokLinkIntegrationTest#link_rejectsForeignProcessStep` | | | ✔ | ✔ |
+| BE-052 | Link set and cleared | `supplierId`/`processStepId` can be set and cleared again; the `LipokDto` shows the result. | `LipokLinkIntegrationTest#inputLink_setAndClear` | | | ✔ | ✔ |
+| BE-053 | Output customer must be part of the Lipok | `POST .../outputs/{id}/customers/{customerId}` only for partners attached as customer. | `LipokLinkIntegrationTest#outputCustomer_rejectsForeignPartner` | | | ✔ | ✔ |
+| BE-054 | Add and remove output customer | A customer link can be added and removed; `customerIds` in the DTO follows. | `LipokLinkIntegrationTest#outputCustomer_addAndRemove` | | | ✔ | ✔ |
+| BE-055 | Process step cannot be its own predecessor | `predecessorId` pointing at itself is refused. | `LipokLinkIntegrationTest#predecessor_selfAndCycle_areRejected` | | | ✔ | ✔ |
+| BE-056 | Predecessor cycle detection | A predecessor that would form a cycle (A→B→C→A) is refused. | `LipokLinkIntegrationTest#predecessor_selfAndCycle_areRejected` | | | ✔ | ✔ |
+| BE-057 | Predecessor chain valid | A valid chain can be built and changed; `null` makes a step the start step. | `LipokLinkIntegrationTest#predecessor_validChainAndClear` | | | ✔ | ✔ |
 
 ### Lipok: comments
 
 | ID | Functional test | Description (why / what) | Test script | Unit | UI | Integration | Status |
 | --- | --- | --- | --- | :-: | :-: | :-: | :-: |
-| BE-060 | Comment numbers are sequential | `number` is `max(existing)+1` per Lipok, starts at 1. | `LipokCommentIntegrationTest#create_assignsSequentialNumbers` *(planned)* | | | ✔ | X |
+| BE-060 | Comment numbers are sequential | `number` is `max(existing)+1` per Lipok, starts at 1. | `LipokExportIntegrationTest#comments_areNumberedEditedAndDeleted` | | | ✔ | ✔ |
 | BE-061 | Numbers are never reused | After deleting comment 2 of 3, the next comment is 4. | `LipokCommentIntegrationTest#delete_doesNotReuseNumber` *(planned)* | | | ✔ | X |
-| BE-062 | Edit and delete comment | `PATCH` changes `content`; `DELETE` of a comment from another Lipok fails. | `LipokCommentIntegrationTest#updateAndDelete` *(planned)* | | | ✔ | X |
+| BE-062 | Edit and delete comment | `PATCH` changes `content`; `DELETE` of a comment from another Lipok fails. | `LipokExportIntegrationTest#comments_areNumberedEditedAndDeleted` | | | ✔ | ✔ |
 
 ### Export
 
 | ID | Functional test | Description (why / what) | Test script | Unit | UI | Integration | Status |
 | --- | --- | --- | --- | :-: | :-: | :-: | :-: |
 | BE-070 | Markdown has fixed German headers | `buildMarkdown()` always uses `Metadaten`, `Geschäftsobjekt`, `LIPOK`, `Lieferant` …, regardless of UI language. | `LipokExportServiceTest#buildMarkdown_usesGermanHeaders` *(planned)* | ✔ | | | X |
-| BE-071 | SIPOC table aligns by row position | Columns are aligned only by row index; shorter columns get empty cells. | `LipokExportServiceTest#buildMarkdown_alignsColumnsByRow` *(planned)* | ✔ | | | X |
-| BE-072 | Comments are not exported | Comments must not appear in the markdown. | `LipokExportServiceTest#buildMarkdown_omitsComments` *(planned)* | ✔ | | | X |
+| BE-071 | SIPOC table aligns by row position | Columns are aligned only by row index; shorter columns get empty cells. | `LipokExportIntegrationTest#export_alignsColumnsByRowAndOmitsComments` | | | ✔ | ✔ |
+| BE-072 | Comments are not exported | Comments must not appear in the markdown. | `LipokExportIntegrationTest#export_alignsColumnsByRowAndOmitsComments` | | | ✔ | ✔ |
 | BE-073 | Export endpoints return a zip | `GET /lipoks/{id}/export` and `GET /lipoks/export` return a zip with the expected file(s) and content type. | `LipokExportIntegrationTest#export_returnsZip` *(planned)* | | | ✔ | X |
 | BE-074 | Export matches the sample | The export of the mock data matches `docs/example-export.md`. | `LipokExportIntegrationTest#export_matchesExample` *(planned)* | | | ✔ | X |
 
@@ -129,7 +129,7 @@ ngx-translate (DE/EN); the API calls go to `http://localhost:8080/api`.
 
 | ID | Functional test | Description (why / what) | Test script | Unit | UI | Integration | Status |
 | --- | --- | --- | --- | :-: | :-: | :-: | :-: |
-| FE-010 | Services call the right endpoints | `BusinessPartnerService`, `GoService`, `SipocService` use the right method, URL and body (`HttpTestingController`). | `*.service.spec.ts › calls <METHOD> /api/...` *(planned)* | ✔ | | | X |
+| FE-010 | Services call the right endpoints | `BusinessPartnerService`, `GoService`, `SipocService` use the right method, URL and body (`HttpTestingController`). | `sipoc.service.spec.ts, go.service.spec.ts › calls <METHOD> /...` | ✔ | | | ✔ |
 | FE-011 | Download helper | `download.util.ts` triggers a file download with the correct name for the export zip. | `download.util.spec.ts` *(planned)* | ✔ | | | X |
 | FE-012 | Home statistics | `HomeStatsService` counts partners, Gos and SIPOCs from the API. | `home-stats.service.spec.ts` *(planned)* | ✔ | | | X |
 | FE-013 | Entry catalog | `EntryCatalogService` provides the master data for the attach dialogs. | `entry-catalog.service.spec.ts` *(planned)* | ✔ | | | X |

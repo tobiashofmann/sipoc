@@ -61,13 +61,18 @@ public class GoMapper {
 
     public static GoTreeNodeDto toTreeNode(Go e) {
         if (e == null) return null;
+        GoTreeNodeDto n = toTreeNodeWithoutChildren(e);
+        for (Go c : e.getChildren()) n.children.add(toTreeNode(c));
+        return n;
+    }
+
+    public static GoTreeNodeDto toTreeNodeWithoutChildren(Go e) {
         GoTreeNodeDto n = new GoTreeNodeDto();
         n.id = e.getId();
         n.name = e.getName();
         n.description = e.getDescription();
         n.category = e.getCategory();
         n.children = new ArrayList<>();
-        for (Go c : e.getChildren()) n.children.add(toTreeNode(c));
         return n;
     }
 

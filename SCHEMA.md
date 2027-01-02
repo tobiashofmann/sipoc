@@ -75,7 +75,7 @@ partner record.
 | name | String | yes |
 | description | String (≤2000) | no |
 | category | String | no |
-| parentId | String | no — self-referential, `null` for top-level nodes |
+| parentId | String | no — self-referential, `null` for top-level nodes; a Go cannot be its own ancestor (400) |
 | type | `BoType` (`PHYSICAL`\|`VIRTUAL`) | no |
 | importance | `Importance` (`LOW`\|`MEDIUM`\|`HIGH`\|`CRITICAL`) | no |
 | criticality | `Criticality` (`PUBLIC`\|`INTERNAL`\|`PRIVATE`\|`CONFIDENTIAL`) | no |

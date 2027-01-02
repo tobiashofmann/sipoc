@@ -6,7 +6,8 @@ import { Injectable } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { filenameFromContentDisposition } from '../shared/download.util';
-import { EntryKind, ReorderableKind, Sipoc, SipocCreate, SipocPage, SipocUpdate } from './sipoc.model';
+import { FETCH_ALL_PAGE_SIZE, fetchAllPages } from '../shared/paging.util';
+import { EntryKind, ReorderableKind, Sipoc, SipocCreate, SipocListItem, SipocPage, SipocUpdate } from './sipoc.model';
 
 export interface DownloadedFile {
   blob: Blob;
@@ -33,8 +34,11 @@ export class SipocService {
 
   constructor(private http: HttpClient) {}
 
-  list(page = 0, size = 20): Observable<SipocPage> {
-    return this.http.get<SipocPage>(this.baseUrl, { params: { page, size } });
+  /** Every SIPOC, sorted by name. */
+  listAll(): Observable<SipocListItem[]> {
+    return fetchAllPages((page) =>
+      this.http.get<SipocPage>(this.baseUrl, { params: { page, size: FETCH_ALL_PAGE_SIZE, sort: 'id,asc' } }),
+    );
   }
 
   get(id: string): Observable<Sipoc> {

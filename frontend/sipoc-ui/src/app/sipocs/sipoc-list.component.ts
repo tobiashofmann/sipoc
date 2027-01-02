@@ -112,9 +112,9 @@ export class SipocListComponent implements OnInit {
   load(): void {
     this.loading.set(true);
     this.error.set(null);
-    this.service.list().subscribe({
-      next: (page) => {
-        this.sipocs.set(page.content);
+    this.service.listAll().subscribe({
+      next: (sipocs) => {
+        this.sipocs.set(sipocs);
         this.loading.set(false);
       },
       error: () => {

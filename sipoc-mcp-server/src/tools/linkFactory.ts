@@ -3,6 +3,7 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { idParam } from "./idParam.js";
 import { apiPost, apiDelete, handleApiError } from "../services/apiClient.js";
 import { toolResult, errorResult } from "../format.js";
 import type { LipokDto } from "../types.js";
@@ -30,8 +31,8 @@ export function registerAttachDetachTools(server: McpServer, config: AttachDetac
       title: `Attach ${displayName} to Lipok`,
       description: `Attaches an existing ${displayName} to a Lipok's ordered ${subResource} column, creating the join row. Returns the full updated Lipok. Position defaults to append (last).`,
       inputSchema: {
-        lipokId: z.string().min(1).describe("The Lipok id"),
-        entityId: z.string().min(1).describe(`The ${displayName} id to attach`),
+        lipokId: idParam("The Lipok id"),
+        entityId: idParam(`The ${displayName} id to attach`),
         position: z.number().int().min(0).optional().describe("Zero-based position in the column; omit to append at the end"),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
@@ -52,8 +53,8 @@ export function registerAttachDetachTools(server: McpServer, config: AttachDetac
       title: `Detach ${displayName} from Lipok`,
       description: `Removes a ${displayName} from a Lipok's ${subResource} column (deletes the join row, addressed by the ${displayName}'s own id). Returns the full updated Lipok.`,
       inputSchema: {
-        lipokId: z.string().min(1).describe("The Lipok id"),
-        entityId: z.string().min(1).describe(`The ${displayName} id to detach`),
+        lipokId: idParam("The Lipok id"),
+        entityId: idParam(`The ${displayName} id to detach`),
       },
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     },

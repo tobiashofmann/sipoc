@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * Request/response DTOs for {@link de.itsfullofstars.sipoc.server.model.Go}. On {@code GoUpdateDto} a
- * {@code null} field means "leave unchanged" â€” except {@code customProperties}, where a non-null
+ * {@code null} field means "leave unchanged" — except {@code customProperties}, where a non-null
  * list fully replaces the existing set (see {@link de.itsfullofstars.sipoc.server.service.GoService#updatePatch}).
  */
 public class GoDtos {

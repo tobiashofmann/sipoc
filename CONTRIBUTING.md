@@ -76,6 +76,24 @@ npm run test:coverage
 
 When you add or change backend endpoints, update the matching MCP tools and [`sipoc-mcp-server/README.md`](sipoc-mcp-server/README.md). See [`sipoc-mcp-server/MCP_TESTING.md`](sipoc-mcp-server/MCP_TESTING.md) for testing with the MCP Inspector.
 
+## Updating `llms.txt`
+
+[`llms.txt`](llms.txt) summarizes the project for LLMs. Update it when setup, technology or the
+documentation files change. The website serves its own copy from the `gh-pages` branch, so after the
+change is merged to `main`, open a second pull request against `gh-pages`:
+
+```bash
+git fetch origin
+git switch -c chore/sync-llms-txt origin/gh-pages
+git checkout origin/main -- llms.txt
+```
+
+CI checks the format and the linked files. To also check all URLs and compare the website's copy:
+
+```bash
+python3 .github/scripts/check_llms_txt.py --online
+```
+
 ## Before opening a PR
 
 - Code should be documented where the *why* isn't obvious.

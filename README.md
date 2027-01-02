@@ -18,6 +18,8 @@ An application for managing SIPOC diagrams (**S**upplier, **I**nput, **P**rocess
 
 📄 **[Project overview / GitHub Pages](https://tobiashofmann.github.io/sipoc/)**
 
+🤖 **[`llms.txt`](llms.txt)**: project summary and documentation links for LLMs ([llmstxt.org](https://llmstxt.org/))
+
 ## Screenshots
 
 | | | | | |

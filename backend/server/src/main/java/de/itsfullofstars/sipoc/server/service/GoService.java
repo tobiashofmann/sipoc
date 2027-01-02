@@ -56,12 +56,17 @@ public class GoService {
         Go e = GoMapper.toEntity(dto);
         if (dto.parentId != null) e.setParent(findParent(dto.parentId));
         if (dto.customProperties != null) {
-            validateUniqueKeys(dto.customProperties);
-            for (CustomPropertyDto p : dto.customProperties) {
-                e.getCustomProperties().add(GoMapper.toCustomProperty(e, p));
-            }
+            addCustomProperties(e, dto.customProperties);
         }
         return repo.save(e);
+    }
+
+    /** Adds {@code properties} to a new Go; also used when a Go is created directly on a Lipok. */
+    static void addCustomProperties(Go go, List<CustomPropertyDto> properties) {
+        validateUniqueKeys(properties);
+        for (CustomPropertyDto p : properties) {
+            go.getCustomProperties().add(GoMapper.toCustomProperty(go, p));
+        }
     }
 
     @Transactional(readOnly = true)
@@ -137,7 +142,7 @@ public class GoService {
         return result;
     }
 
-    private void validateUniqueKeys(List<CustomPropertyDto> properties) {
+    private static void validateUniqueKeys(List<CustomPropertyDto> properties) {
         Set<String> seen = new HashSet<>();
         for (CustomPropertyDto p : properties) {
             if (!seen.add(p.key)) {

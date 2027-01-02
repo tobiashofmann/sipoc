@@ -173,6 +173,9 @@ public class LipokService {
             go.setParent(goRepository.findById(goCreateDto.parentId)
                     .orElseThrow(() -> new IllegalArgumentException("Parent Go not found: " + goCreateDto.parentId)));
         }
+        if (goCreateDto.customProperties != null) {
+            GoService.addCustomProperties(go, goCreateDto.customProperties);
+        }
         Go savedGo = goRepository.save(go);
         lipok.getGos().add(new LipokGo(lipok, savedGo));
         Lipok saved = lipokRepository.save(lipok);

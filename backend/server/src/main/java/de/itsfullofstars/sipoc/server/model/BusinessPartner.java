@@ -10,7 +10,7 @@ import java.util.UUID;
 
 /**
  * A real-world business partner (e.g. a company or department). A single BusinessPartner can play
- * the supplier role in one Lipok and the customer role in another â€” or both roles in the same
+ * the supplier role in one Lipok and the customer role in another — or both roles in the same
  * Lipok (e.g. a purchasing department is the supplier of a purchase request and the customer of
  * its confirmation). The role is per-Lipok (see LipokSupplier/LipokCustomer), not a fixed
  * attribute of the partner itself.

@@ -71,7 +71,7 @@
 		</dependency>
 		<!-- JDBC drivers for the three supported "db" profiles (h2/mysql/postgresql, see
 		     src/main/resources/application-*.properties). All three can sit on the classpath at
-		     once â€” the active profile's datasource URL picks which one actually gets used. -->
+		     once — the active profile's datasource URL picks which one actually gets used. -->
 		<dependency>
 			<groupId>com.h2database</groupId>
 			<artifactId>h2</artifactId>

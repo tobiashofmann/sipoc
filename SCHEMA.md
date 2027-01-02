@@ -78,7 +78,7 @@ partner record.
 | name | String | yes |
 | description | String (≤2000) | no |
 | category | String | no |
-| parentId | String | no — self-referential, `null` for top-level nodes |
+| parentId | String | no — self-referential, `null` for top-level nodes; a Go cannot be its own ancestor (400) |
 | type | `BoType` (`PHYSICAL`\|`VIRTUAL`) | no |
 | importance | `Importance` (`LOW`\|`MEDIUM`\|`HIGH`\|`CRITICAL`) | no |
 | criticality | `Criticality` (`PUBLIC`\|`INTERNAL`\|`PRIVATE`\|`CONFIDENTIAL`) | no |
@@ -138,6 +138,10 @@ Base path `/api`. Plain CRUD controllers (`business-partners`, `inputs`, `proces
 `outputs`, `gos`, `lipoks`) all follow: `GET /` (paginated list), `POST /`, `GET /{id}`,
 `PATCH /{id}`, `DELETE /{id}`.
 
+On `PATCH`, a missing or `null` field stays unchanged. Send an empty string to clear a text field. A
+Go's `parentId`, `type`, `importance` and `criticality` are cleared by listing them in `clearFields`,
+e.g. `{ "clearFields": ["parentId"] }` makes the Go a top-level node.
+
 Entity-specific extras:
 
 - `POST /api/business-partners/{partnerId}/inputs/{inputId}` / `DELETE ...` — link/unlink `BusinessPartnerInput` (idempotent, no body).
@@ -162,7 +166,8 @@ and/or `outputs` populated when attached as the customer there (both can be set 
 
 Attaching master data to a Lipok (creates the ordered join row; `position` is an optional query
 param, defaults to append) and detaching it again (removes the join row, by the referenced
-entity's own id, not the join row's id):
+entity's own id, not the join row's id). Attaching an entity that is already in that column changes
+nothing:
 
 ```rest
 POST   /api/lipoks/{lipokId}/suppliers/{supplierId}?position={n}

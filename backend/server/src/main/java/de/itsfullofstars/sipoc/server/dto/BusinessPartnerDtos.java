@@ -29,7 +29,7 @@ public class BusinessPartnerDtos {
     /**
      * One Lipok this partner is attached to, in whichever role(s) apply there. A partner can be
      * the supplier and the customer of the very same Lipok (e.g. a purchasing department is the
-     * supplier of a purchase request and the customer of its confirmation) â€” in that case both
+     * supplier of a purchase request and the customer of its confirmation) — in that case both
      * `inputs` and `outputs` are populated on the same entry.
      */
     public static class LipokUsageDto {

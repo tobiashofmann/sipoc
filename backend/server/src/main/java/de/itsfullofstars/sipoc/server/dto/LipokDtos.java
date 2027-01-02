@@ -12,7 +12,7 @@ import java.util.List;
  * Request/response DTOs for {@link de.itsfullofstars.sipoc.server.model.Lipok}. {@code Ordered*Dto}
  * classes are the flattened SIPOC join rows (see SCHEMA.md); the {@code lipokInputId}/
  * {@code lipokOutputId}/{@code lipokProcessStepId} fields are the join row's own id, needed to
- * address the {@code .../link} and {@code .../customers} endpoints â€” not the referenced master
+ * address the {@code .../link} and {@code .../customers} endpoints — not the referenced master
  * data's id.
  */
 public class LipokDtos {

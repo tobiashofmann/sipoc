@@ -63,11 +63,13 @@ public class BusinessPartnerService {
 
     @Transactional(readOnly = true)
     public Optional<BusinessPartnerDtos.BusinessPartnerDto> findById(String id) {
-        return repository.findById(id).map(partner -> {
-            BusinessPartnerDtos.BusinessPartnerDto dto = BusinessPartnerMapper.toDetail(partner);
-            dto.lipokUsages = buildLipokUsages(id);
-            return dto;
-        });
+        return repository.findById(id).map(this::toDetailWithUsages);
+    }
+
+    private BusinessPartnerDtos.BusinessPartnerDto toDetailWithUsages(BusinessPartner partner) {
+        BusinessPartnerDtos.BusinessPartnerDto dto = BusinessPartnerMapper.toDetail(partner);
+        dto.lipokUsages = buildLipokUsages(partner.getId());
+        return dto;
     }
 
     /**
@@ -124,7 +126,7 @@ public class BusinessPartnerService {
         if (dto.name != null) entity.setName(dto.name);
         if (dto.description != null) entity.setDescription(dto.description);
         BusinessPartner saved = repository.save(entity);
-        return BusinessPartnerMapper.toDetail(saved);
+        return toDetailWithUsages(saved);
     }
 
     @Transactional
@@ -141,7 +143,7 @@ public class BusinessPartnerService {
             partner.getInputs().add(new BusinessPartnerInput(partner, input));
         }
         BusinessPartner saved = repository.save(partner);
-        return BusinessPartnerMapper.toDetail(saved);
+        return toDetailWithUsages(saved);
     }
 
     @Transactional
@@ -149,7 +151,7 @@ public class BusinessPartnerService {
         BusinessPartner partner = repository.findById(partnerId).orElseThrow(() -> new RuntimeException("Business partner not found"));
         partner.getInputs().removeIf(bpi -> bpi.getInput().getId().equals(inputId));
         BusinessPartner saved = repository.save(partner);
-        return BusinessPartnerMapper.toDetail(saved);
+        return toDetailWithUsages(saved);
     }
 }
 

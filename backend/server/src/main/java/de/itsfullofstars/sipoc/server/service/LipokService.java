@@ -162,6 +162,9 @@ public class LipokService {
         if (goCreateDto.parentId != null) {
             goRepository.findById(goCreateDto.parentId).ifPresent(go::setParent);
         }
+        if (goCreateDto.customProperties != null) {
+            GoService.addCustomProperties(go, goCreateDto.customProperties);
+        }
         Go savedGo = goRepository.save(go);
         lipok.getGos().add(new LipokGo(lipok, savedGo));
         Lipok saved = lipokRepository.save(lipok);

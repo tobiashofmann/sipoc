@@ -6,6 +6,7 @@ package de.itsfullofstars.sipoc.server.service;
 import de.itsfullofstars.sipoc.server.dto.GoDtos.*;
 import de.itsfullofstars.sipoc.server.mapper.GoMapper;
 import de.itsfullofstars.sipoc.server.model.Go;
+import de.itsfullofstars.sipoc.server.model.GoCustomProperty;
 import de.itsfullofstars.sipoc.server.model.Lipok;
 import de.itsfullofstars.sipoc.server.repository.GoRepository;
 import de.itsfullofstars.sipoc.server.repository.LipokRepository;
@@ -109,10 +110,7 @@ public class GoService {
         if (dto.criticality != null) e.setCriticality(dto.criticality);
         if (dto.customProperties != null) {
             validateUniqueKeys(dto.customProperties);
-            e.getCustomProperties().clear();
-            for (CustomPropertyDto p : dto.customProperties) {
-                e.getCustomProperties().add(GoMapper.toCustomProperty(e, p));
-            }
+            mergeCustomProperties(e, dto.customProperties);
         }
         Go saved = repo.save(e);
         GoDetailDto result = GoMapper.toDetail(saved);
@@ -145,6 +143,24 @@ public class GoService {
             if (g.getParent() == null) roots.add(GoMapper.toTreeNode(g));
         }
         return roots;
+    }
+
+    /**
+     * Makes the Go's properties match {@code properties}. Existing keys are updated in place:
+     * Hibernate runs inserts before deletes, so replacing the row of a kept key would violate the
+     * unique {@code (go_id, prop_key)} constraint.
+     */
+    private void mergeCustomProperties(Go go, List<CustomPropertyDto> properties) {
+        Map<String, CustomPropertyDto> wanted = new LinkedHashMap<>();
+        for (CustomPropertyDto p : properties) wanted.put(p.key, p);
+
+        go.getCustomProperties().removeIf(existing -> !wanted.containsKey(existing.getKey()));
+        for (GoCustomProperty existing : go.getCustomProperties()) {
+            existing.setValue(wanted.remove(existing.getKey()).value);
+        }
+        for (CustomPropertyDto added : wanted.values()) {
+            go.getCustomProperties().add(GoMapper.toCustomProperty(go, added));
+        }
     }
 }
 

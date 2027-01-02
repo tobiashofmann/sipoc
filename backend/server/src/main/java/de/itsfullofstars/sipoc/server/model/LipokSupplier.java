@@ -8,7 +8,7 @@ import jakarta.persistence.*;
 /**
  * Join row attaching a {@link BusinessPartner} to a {@link Lipok} in the supplier role, ordered
  * via {@code position}. The same partner may also appear as a {@link LipokCustomer} on the same
- * Lipok â€” the two roles are not mutually exclusive.
+ * Lipok — the two roles are not mutually exclusive.
  */
 @Entity
 @Table(name = "lipok_suppliers")

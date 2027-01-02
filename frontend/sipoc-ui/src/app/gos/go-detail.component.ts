@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, signal, ChangeDetectionStrategy } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -63,6 +63,11 @@ export class GoDetailComponent implements OnChanges {
   editCustomProps: CustomProperty[] = [];
 
   parentOptions = signal<GoListItem[]>([]);
+  /** Parent options without this Go's descendants, which would make the Go its own ancestor. */
+  selectableParents = computed(() => {
+    const descendants = this.descendantIds();
+    return this.parentOptions().filter((g) => !descendants.has(g.id));
+  });
 
   deleteDialogOpen = signal(false);
 
@@ -107,6 +112,17 @@ export class GoDetailComponent implements OnChanges {
         this.hierarchyRows.set([]);
       },
     });
+  }
+
+  /** Ids below this Go: the rows that follow it in the depth-first hierarchy and are nested deeper. */
+  private descendantIds(): Set<string> {
+    const rows = this.hierarchyRows();
+    const own = rows.findIndex((r) => r.id === this.id);
+    const ids = new Set<string>();
+    for (let i = own + 1; own >= 0 && i < rows.length && rows[i].depth > rows[own].depth; i++) {
+      ids.add(rows[i].id);
+    }
+    return ids;
   }
 
   openHierarchyGo(id: string): void {

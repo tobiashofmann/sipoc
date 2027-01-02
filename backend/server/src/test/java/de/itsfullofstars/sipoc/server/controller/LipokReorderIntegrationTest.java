@@ -23,7 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * Covers the reorder endpoints backing drag-and-drop reordering of Lipok tiles
- * (suppliers/inputs/outputs/customers) â€” there was previously no way to change the position
+ * (suppliers/inputs/outputs/customers) — there was previously no way to change the position
  * of an already-attached entity, only to append new ones.
  */
 @SpringBootTest

@@ -41,7 +41,7 @@ public class LipokExportService {
     /**
      * Builds every Lipok's Markdown export within a single transaction, keyed by filename.
      * Loading the list and walking each Lipok's lazy collections (gos, suppliers, inputs,
-     * process steps, outputs, customers) must happen in the same Hibernate session â€” doing
+     * process steps, outputs, customers) must happen in the same Hibernate session — doing
      * it across two separate {@code @Transactional} calls (e.g. findAll() then buildMarkdown()
      * per entity from the caller) leaves the entities detached by the time buildMarkdown runs,
      * causing a LazyInitializationException.
@@ -83,14 +83,14 @@ public class LipokExportService {
                 .append(formatDate(lipok.getCreatedAt())).append(" | ")
                 .append(formatTime(lipok.getCreatedAt())).append(" |\n\n");
 
-        sb.append("| Ã¤nderer | datum | uhrzeit |\n");
+        sb.append("| änderer | datum | uhrzeit |\n");
         sb.append("| --- | --- | --- |\n");
         sb.append("| ").append(nullToEmpty(lipok.getUpdatedBy())).append(" | ")
                 .append(formatDate(lipok.getUpdatedAt())).append(" | ")
                 .append(formatTime(lipok.getUpdatedAt())).append(" |\n\n");
 
-        sb.append("## GeschÃ¤ftsobjekt\n\n");
-        sb.append("| GeschÃ¤ftsobjekt | Beschreibung |\n");
+        sb.append("## Geschäftsobjekt\n\n");
+        sb.append("| Geschäftsobjekt | Beschreibung |\n");
         sb.append("| --- | --- |\n");
         if (lipok.getGos().isEmpty()) {
             sb.append("| - | - |\n");

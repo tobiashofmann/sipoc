@@ -5,6 +5,7 @@ package de.itsfullofstars.sipoc.server.controller;
 
 import de.itsfullofstars.sipoc.server.dto.BusinessPartnerDtos;
 import de.itsfullofstars.sipoc.server.service.BusinessPartnerService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
@@ -38,7 +39,7 @@ public class BusinessPartnerController {
     }
 
     @PostMapping
-    public ResponseEntity<BusinessPartnerDtos.BusinessPartnerDto> create(@RequestBody BusinessPartnerDtos.BusinessPartnerCreateDto dto) {
+    public ResponseEntity<BusinessPartnerDtos.BusinessPartnerDto> create(@Valid @RequestBody BusinessPartnerDtos.BusinessPartnerCreateDto dto) {
         BusinessPartnerDtos.BusinessPartnerDto result = service.create(dto);
         return ResponseEntity.status(201).body(result);
     }
@@ -51,33 +52,21 @@ public class BusinessPartnerController {
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<BusinessPartnerDtos.BusinessPartnerDto> updatePatch(@PathVariable String id, @RequestBody BusinessPartnerDtos.BusinessPartnerUpdateDto dto) {
-        try {
-            BusinessPartnerDtos.BusinessPartnerDto result = service.updatePatch(id, dto);
-            return ResponseEntity.ok(result);
-        } catch (RuntimeException e) {
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<BusinessPartnerDtos.BusinessPartnerDto> updatePatch(@PathVariable String id, @Valid @RequestBody BusinessPartnerDtos.BusinessPartnerUpdateDto dto) {
+        BusinessPartnerDtos.BusinessPartnerDto result = service.updatePatch(id, dto);
+        return ResponseEntity.ok(result);
     }
 
     @PostMapping("/{partnerId}/inputs/{inputId}")
     public ResponseEntity<BusinessPartnerDtos.BusinessPartnerDto> addInput(@PathVariable String partnerId, @PathVariable String inputId) {
-        try {
-            BusinessPartnerDtos.BusinessPartnerDto result = service.addInput(partnerId, inputId);
-            return ResponseEntity.ok(result);
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
-        }
+        BusinessPartnerDtos.BusinessPartnerDto result = service.addInput(partnerId, inputId);
+        return ResponseEntity.ok(result);
     }
 
     @DeleteMapping("/{partnerId}/inputs/{inputId}")
     public ResponseEntity<BusinessPartnerDtos.BusinessPartnerDto> removeInput(@PathVariable String partnerId, @PathVariable String inputId) {
-        try {
-            BusinessPartnerDtos.BusinessPartnerDto result = service.removeInput(partnerId, inputId);
-            return ResponseEntity.ok(result);
-        } catch (RuntimeException e) {
-            return ResponseEntity.notFound().build();
-        }
+        BusinessPartnerDtos.BusinessPartnerDto result = service.removeInput(partnerId, inputId);
+        return ResponseEntity.ok(result);
     }
 
     @DeleteMapping("/{id}")

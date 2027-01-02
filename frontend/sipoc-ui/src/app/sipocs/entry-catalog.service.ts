@@ -6,6 +6,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Page } from '../business-partners/business-partner.model';
+import { FETCH_ALL_PAGE_SIZE, fetchAllPages } from '../shared/paging.util';
 
 export type CatalogKind = 'input' | 'output' | 'processStep';
 
@@ -42,8 +43,11 @@ export class EntryCatalogService {
     return `${environment.apiBaseUrl}/${ENDPOINT_SEGMENT[kind]}`;
   }
 
-  list(kind: CatalogKind, page = 0, size = 100): Observable<Page<CatalogListItem>> {
-    return this.http.get<Page<CatalogListItem>>(this.baseUrl(kind), { params: { page, size } });
+  /** Every entry of the given kind, sorted by name. */
+  listAll(kind: CatalogKind): Observable<CatalogListItem[]> {
+    return fetchAllPages((page) =>
+      this.http.get<Page<CatalogListItem>>(this.baseUrl(kind), { params: { page, size: FETCH_ALL_PAGE_SIZE, sort: 'id,asc' } }),
+    );
   }
 
   create(kind: CatalogKind, dto: CatalogCreate): Observable<CatalogEntry> {

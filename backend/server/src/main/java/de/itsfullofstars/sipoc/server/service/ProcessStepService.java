@@ -15,6 +15,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 @Service
@@ -52,7 +53,7 @@ public class ProcessStepService {
 
     @Transactional
     public ProcessStepDtos.ProcessStepDto updatePatch(String id, ProcessStepDtos.ProcessStepUpdateDto dto) {
-        ProcessStep entity = repository.findById(id).orElseThrow(() -> new RuntimeException("ProcessStep not found"));
+        ProcessStep entity = repository.findById(id).orElseThrow(() -> new NoSuchElementException("ProcessStep not found"));
         if (dto.name != null) entity.setName(dto.name);
         if (dto.description != null) entity.setDescription(dto.description);
         ProcessStep saved = repository.save(entity);

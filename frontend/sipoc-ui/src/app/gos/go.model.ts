@@ -59,6 +59,11 @@ export interface GoCreate {
   customProperties?: CustomProperty[];
 }
 
-export type GoUpdate = GoCreate;
+/** Fields that can only be emptied via `clearFields`, because the API treats `null` as "leave unchanged". */
+export type GoClearableField = 'parentId' | 'type' | 'importance' | 'criticality';
+
+export interface GoUpdate extends GoCreate {
+  clearFields?: GoClearableField[];
+}
 
 export type GoPage = Page<GoListItem>;

@@ -89,7 +89,7 @@ export class BusinessPartnerDetailComponent implements OnChanges {
       return;
     }
     this.saving.set(true);
-    this.service.update(this.id, { name, description: this.editDescription.trim() || null }).subscribe({
+    this.service.update(this.id, { name, description: this.editDescription.trim() }).subscribe({
       next: (partner) => {
         this.partner.set(partner);
         this.saving.set(false);

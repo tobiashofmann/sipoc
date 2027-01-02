@@ -103,6 +103,41 @@ describe("CRUD tools", () => {
     assert.match(textOf(res), /sipoc\.sh start/);
   });
 
+  it("rejects ids that would change the request path", async () => {
+    const m = mockFetch(() => jsonResponse({}));
+    restore = m.restore;
+    const { client, close } = await connectClient();
+    for (const id of ["../lipoks/abc", "..", "a/b", "a?x=1", "a%2Fb", ""]) {
+      for (const [name, args] of [
+        ["sipoc_input_get", { id }],
+        ["sipoc_input_update", { id, name: "x" }],
+        ["sipoc_input_delete", { id }],
+        ["sipoc_go_hierarchy", { goId: id }],
+        ["sipoc_lipok_detach_supplier", { lipokId: "L1", entityId: id }],
+        ["sipoc_lipok_attach_go", { lipokId: id, goId: "G1" }],
+        ["sipoc_lipok_export_one", { lipokId: id }],
+        ["sipoc_business_partner_link_input", { partnerId: "P1", inputId: id }],
+      ] as const) {
+        const res = await client.callTool({ name, arguments: args }).catch((e) => e);
+        assert.ok(res instanceof Error || res.isError === true, `${name} accepted "${id}"`);
+      }
+    }
+    await close();
+
+    assert.equal(m.requests.length, 0);
+  });
+
+  it("accepts UUIDs", async () => {
+    const id = "295a5989-20a8-436f-83b1-24c127bddb99";
+    const m = mockFetch(() => jsonResponse({ id }));
+    restore = m.restore;
+    const { client, close } = await connectClient();
+    await client.callTool({ name: "sipoc_input_get", arguments: { id } });
+    await close();
+
+    assert.equal(m.requests[0].url.pathname, `/api/inputs/${id}`);
+  });
+
   it("rejects invalid arguments before calling the backend", async () => {
     const m = mockFetch(() => jsonResponse({}));
     restore = m.restore;

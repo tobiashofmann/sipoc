@@ -135,6 +135,10 @@ Base path `/api`. Plain CRUD controllers (`business-partners`, `inputs`, `proces
 `outputs`, `gos`, `lipoks`) all follow: `GET /` (paginated list), `POST /`, `GET /{id}`,
 `PATCH /{id}`, `DELETE /{id}`.
 
+On `PATCH`, a missing or `null` field stays unchanged. Send an empty string to clear a text field. A
+Go's `parentId`, `type`, `importance` and `criticality` are cleared by listing them in `clearFields`,
+e.g. `{ "clearFields": ["parentId"] }` makes the Go a top-level node.
+
 Entity-specific extras:
 
 - `POST /api/business-partners/{partnerId}/inputs/{inputId}` / `DELETE ...` — link/unlink `BusinessPartnerInput` (idempotent, no body).

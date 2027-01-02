@@ -7,7 +7,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { GoService } from './go.service';
-import { BoType, Criticality, CustomProperty, Go, GoListItem, GoTreeNode, Importance } from './go.model';
+import { BoType, Criticality, CustomProperty, Go, GoClearableField, GoListItem, GoTreeNode, Importance } from './go.model';
 
 export interface GoHierarchyRow {
   id: string;
@@ -161,12 +161,14 @@ export class GoDetailComponent implements OnChanges {
     this.service
       .update(this.id, {
         name,
-        description: this.editDescription.trim() || null,
-        category: this.editCategory.trim() || null,
+        // An empty string clears a text field; the other fields are cleared via clearFields.
+        description: this.editDescription.trim(),
+        category: this.editCategory.trim(),
         parentId: this.editParentId || null,
         type: this.editType || null,
         importance: this.editImportance || null,
         criticality: this.editCriticality || null,
+        clearFields: this.emptyFields(),
         customProperties: this.editCustomProps.filter((p) => p.key.trim()),
       })
       .subscribe({
@@ -184,6 +186,16 @@ export class GoDetailComponent implements OnChanges {
           this.saving.set(false);
         },
       });
+  }
+
+  private emptyFields(): GoClearableField[] {
+    const fields: [GoClearableField, string][] = [
+      ['parentId', this.editParentId],
+      ['type', this.editType],
+      ['importance', this.editImportance],
+      ['criticality', this.editCriticality],
+    ];
+    return fields.filter(([, value]) => !value).map(([field]) => field);
   }
 
   requestDelete(): void {

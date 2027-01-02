@@ -159,7 +159,8 @@ and/or `outputs` populated when attached as the customer there (both can be set 
 
 Attaching master data to a Lipok (creates the ordered join row; `position` is an optional query
 param, defaults to append) and detaching it again (removes the join row, by the referenced
-entity's own id, not the join row's id):
+entity's own id, not the join row's id). Attaching an entity that is already in that column changes
+nothing:
 
 ```rest
 POST   /api/lipoks/{lipokId}/suppliers/{supplierId}?position={n}

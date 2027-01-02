@@ -65,6 +65,12 @@ public class GoDtos {
         public String description;
         public String category;
         public String parentId;
+        /**
+         * Fields to reset to {@code null}, which {@code null} itself cannot express. Allowed:
+         * {@code parentId}, {@code type}, {@code importance}, {@code criticality}. Text fields are
+         * cleared by sending an empty string.
+         */
+        public List<String> clearFields;
         public BoType type;
         public Importance importance;
         public Criticality criticality;

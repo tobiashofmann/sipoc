@@ -36,6 +36,10 @@ export function registerGoTools(server: McpServer): void {
       importance: z.enum(["LOW", "MEDIUM", "HIGH", "CRITICAL"]).optional().describe("Business importance rating"),
       criticality: z.enum(["PUBLIC", "INTERNAL", "PRIVATE", "CONFIDENTIAL"]).optional().describe("Data classification level"),
       customProperties: z.array(customPropertyShape).optional().describe("Extra key/value properties, unique per key"),
+      clearFields: z
+        .array(z.enum(["parentId", "type", "importance", "criticality"]))
+        .optional()
+        .describe("Fields to clear; clearing parentId makes the Go a top-level node. Clear text fields by passing an empty string"),
     },
   });
 

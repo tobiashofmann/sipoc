@@ -101,6 +101,16 @@ public class GoService {
         return List.of(GoMapper.toTreeNode(root));
     }
 
+    private void clearField(Go go, String field) {
+        switch (field) {
+            case "parentId" -> go.setParent(null);
+            case "type" -> go.setType(null);
+            case "importance" -> go.setImportance(null);
+            case "criticality" -> go.setCriticality(null);
+            case null, default -> throw new IllegalArgumentException("Field cannot be cleared: " + field);
+        }
+    }
+
     @Transactional
     public GoDetailDto updatePatch(String id, GoUpdateDto dto) {
         Go e = repo.findById(id).orElseThrow(() -> new NoSuchElementException("Go not found"));
@@ -112,6 +122,7 @@ public class GoService {
         if (dto.parentId != null) rejectHierarchyCycle(e);
         if (dto.importance != null) e.setImportance(dto.importance);
         if (dto.criticality != null) e.setCriticality(dto.criticality);
+        if (dto.clearFields != null) dto.clearFields.forEach(field -> clearField(e, field));
         if (dto.customProperties != null) {
             validateUniqueKeys(dto.customProperties);
             mergeCustomProperties(e, dto.customProperties);

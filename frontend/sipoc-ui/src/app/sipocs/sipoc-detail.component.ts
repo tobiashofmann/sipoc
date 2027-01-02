@@ -374,7 +374,7 @@ export class SipocDetailComponent implements OnChanges, OnDestroy {
       return;
     }
     this.saving.set(true);
-    this.service.update(this.id, { name, description: this.editDescription.trim() || null }).subscribe({
+    this.service.update(this.id, { name, description: this.editDescription.trim() }).subscribe({
       next: (sipoc) => {
         this.sipoc.set(sipoc);
         this.saving.set(false);

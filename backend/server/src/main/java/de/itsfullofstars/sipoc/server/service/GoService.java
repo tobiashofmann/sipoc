@@ -38,10 +38,15 @@ public class GoService {
         Sort s = Sort.unsorted();
         if (sort != null && !sort.isEmpty()) {
             List<Sort.Order> orders = new ArrayList<>();
-            for (String spec : sort) {
-                String[] parts = spec.split(",");
-                if (parts.length == 2) orders.add(new Sort.Order(Sort.Direction.fromString(parts[1]), parts[0]));
-                else orders.add(new Sort.Order(Sort.Direction.ASC, parts[0]));
+            // Spring splits a single "name,desc" parameter into two list elements but keeps repeated
+            // parameters intact, so split everything and let a direction apply to the field before it.
+            for (String token : String.join(",", sort).split(",")) {
+                Optional<Sort.Direction> direction = Sort.Direction.fromOptionalString(token);
+                if (direction.isPresent() && !orders.isEmpty()) {
+                    orders.add(orders.removeLast().with(direction.get()));
+                } else {
+                    orders.add(Sort.Order.asc(token));
+                }
             }
             s = Sort.by(orders);
         }

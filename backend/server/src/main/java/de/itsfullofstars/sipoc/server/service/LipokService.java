@@ -27,7 +27,7 @@ import java.util.function.ObjIntConsumer;
 
 /**
  * Owns all mutations on the {@link Lipok} aggregate: the five ordered SIPOC columns, Go tagging,
- * the optional fine-grained links (input/output â†” supplier/process step, output â†” customer,
+ * the optional fine-grained links (input/output ↔ supplier/process step, output ↔ customer,
  * process-step predecessor chain), and comments. This is also where the cross-entity constraints
  * from SCHEMA.md are enforced (a link may only reference an entity already attached to the same
  * Lipok) and where detaching an entity cascades to clear any links that referenced it, since none

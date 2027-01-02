@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * A "GeschÃ¤ftsobjekt" (business object) taxonomy node â€” a hierarchical, parent/child classification
+ * A "Geschäftsobjekt" (business object) taxonomy node — a hierarchical, parent/child classification
  * (contracts, BOMs, master data, ...) that can be tagged onto a {@link Lipok} via {@link LipokGo}.
  * Despite the similar-sounding name, a {@code Go} is unrelated to {@link ProcessStep}. {@code parent}
  * is {@code null} for top-level nodes; {@code children} is populated via that back-reference.

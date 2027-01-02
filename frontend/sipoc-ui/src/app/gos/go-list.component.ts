@@ -148,10 +148,10 @@ export class GoListComponent implements OnInit {
   load(): void {
     this.loading.set(true);
     this.error.set(null);
-    this.service.list().subscribe({
-      next: (page) => {
-        this.gos.set(page.content);
-        this.expandedIds.set(new Set(page.content.filter((g) => g.parentId).map((g) => g.parentId!)));
+    this.service.listAll().subscribe({
+      next: (gos) => {
+        this.gos.set(gos);
+        this.expandedIds.set(new Set(gos.filter((g) => g.parentId).map((g) => g.parentId!)));
         this.loading.set(false);
       },
       error: () => {

@@ -160,7 +160,8 @@ public class LipokService {
         Lipok lipok = lipokRepository.findById(lipokId).orElseThrow(() -> new RuntimeException("Lipok not found"));
         Go go = de.itsfullofstars.sipoc.server.mapper.GoMapper.toEntity(goCreateDto);
         if (goCreateDto.parentId != null) {
-            goRepository.findById(goCreateDto.parentId).ifPresent(go::setParent);
+            go.setParent(goRepository.findById(goCreateDto.parentId)
+                    .orElseThrow(() -> new IllegalArgumentException("Parent Go not found: " + goCreateDto.parentId)));
         }
         Go savedGo = goRepository.save(go);
         lipok.getGos().add(new LipokGo(lipok, savedGo));

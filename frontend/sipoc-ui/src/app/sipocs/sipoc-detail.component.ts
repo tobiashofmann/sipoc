@@ -707,17 +707,17 @@ export class SipocDetailComponent implements OnChanges, OnDestroy {
   private loadCatalog(kind: EntryKind): void {
     this.catalogLoading.set(true);
     const attached = this.attachedIds(kind);
-    let source: Observable<{ content: CatalogOption[] }>;
+    let source: Observable<CatalogOption[]>;
     if (kind === 'supplier' || kind === 'customer') {
-      source = this.partners.list(0, 100);
+      source = this.partners.listAll();
     } else if (kind === 'go') {
-      source = this.gos.list(0, 100);
+      source = this.gos.listAll();
     } else {
-      source = this.catalog.list(kind, 0, 100);
+      source = this.catalog.listAll(kind);
     }
     source.subscribe({
-      next: (page) => {
-        this.catalogOptions.set(page.content.filter((item) => !attached.has(item.id)));
+      next: (options) => {
+        this.catalogOptions.set(options.filter((item) => !attached.has(item.id)));
         this.catalogLoading.set(false);
       },
       error: () => {

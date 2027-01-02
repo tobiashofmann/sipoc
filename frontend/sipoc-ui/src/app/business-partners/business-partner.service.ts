@@ -5,6 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { FETCH_ALL_PAGE_SIZE, fetchAllPages } from '../shared/paging.util';
 import { BusinessPartner, BusinessPartnerCreate, BusinessPartnerListItem, BusinessPartnerUpdate, Page } from './business-partner.model';
 
 /** HTTP client for `/api/business-partners` plain CRUD; see `SipocService` for Lipok-attachment operations. */
@@ -14,10 +15,11 @@ export class BusinessPartnerService {
 
   constructor(private http: HttpClient) {}
 
-  list(page = 0, size = 20): Observable<Page<BusinessPartnerListItem>> {
-    return this.http.get<Page<BusinessPartnerListItem>>(this.baseUrl, {
-      params: { page, size },
-    });
+  /** Every business partner, sorted by name. */
+  listAll(): Observable<BusinessPartnerListItem[]> {
+    return fetchAllPages((page) =>
+      this.http.get<Page<BusinessPartnerListItem>>(this.baseUrl, { params: { page, size: FETCH_ALL_PAGE_SIZE, sort: 'id,asc' } }),
+    );
   }
 
   get(id: string): Observable<BusinessPartner> {

@@ -97,8 +97,8 @@ public class LipokExportService {
         } else {
             for (LipokGo lg : lipok.getGos()) {
                 Go go = lg.getGo();
-                sb.append("| ").append(nullToEmpty(go.getName())).append(" | ")
-                        .append(nullToEmpty(go.getDescription())).append(" |\n");
+                sb.append("| ").append(cell(go.getName())).append(" | ")
+                        .append(cell(go.getDescription())).append(" |\n");
             }
         }
         sb.append("\n");
@@ -134,7 +134,15 @@ public class LipokExportService {
     }
 
     private String get(List<String> list, int index) {
-        return index < list.size() ? nullToEmpty(list.get(index)) : "";
+        return index < list.size() ? cell(list.get(index)) : "";
+    }
+
+    /** Escapes text for a Markdown table cell, where a pipe or line break would otherwise end the cell. */
+    private String cell(String s) {
+        return nullToEmpty(s)
+                .replace("\\", "\\\\")
+                .replace("|", "\\|")
+                .replaceAll("\\R", "<br>");
     }
 
     private String nullToEmpty(String s) {

@@ -6,6 +6,7 @@ package de.itsfullofstars.sipoc.server.controller;
 import de.itsfullofstars.sipoc.server.dto.LipokDtos;
 import de.itsfullofstars.sipoc.server.service.LipokExportService;
 import de.itsfullofstars.sipoc.server.service.LipokService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpHeaders;
@@ -56,7 +57,7 @@ public class LipokController {
     }
 
     @PostMapping
-    public ResponseEntity<LipokDtos.LipokDto> create(@RequestBody LipokDtos.LipokCreateDto dto) {
+    public ResponseEntity<LipokDtos.LipokDto> create(@Valid @RequestBody LipokDtos.LipokCreateDto dto) {
         LipokDtos.LipokDto result = service.create(dto);
         return ResponseEntity.status(201).body(result);
     }
@@ -103,13 +104,9 @@ public class LipokController {
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<LipokDtos.LipokDto> updatePatch(@PathVariable String id, @RequestBody LipokDtos.LipokUpdateDto dto) {
-        try {
-            LipokDtos.LipokDto result = service.updatePatch(id, dto);
-            return ResponseEntity.ok(result);
-        } catch (RuntimeException e) {
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<LipokDtos.LipokDto> updatePatch(@PathVariable String id, @Valid @RequestBody LipokDtos.LipokUpdateDto dto) {
+        LipokDtos.LipokDto result = service.updatePatch(id, dto);
+        return ResponseEntity.ok(result);
     }
 
     @DeleteMapping("/{id}")
@@ -122,33 +119,21 @@ public class LipokController {
     public ResponseEntity<LipokDtos.LipokDto> addGo(
             @PathVariable String lipokId,
             @PathVariable String goId) {
-        try {
-            LipokDtos.LipokDto result = service.addGo(lipokId, goId);
-            return ResponseEntity.ok(result);
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
-        }
+        LipokDtos.LipokDto result = service.addGo(lipokId, goId);
+        return ResponseEntity.ok(result);
     }
 
     @PostMapping("/{lipokId}/gos")
     public ResponseEntity<LipokDtos.LipokDto> addNewGo(
             @PathVariable String lipokId,
-            @RequestBody de.itsfullofstars.sipoc.server.dto.GoDtos.GoCreateDto dto) {
-        try {
-            LipokDtos.LipokDto result = service.addNewGo(lipokId, dto);
-            return ResponseEntity.status(201).body(result);
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
-        }
+            @Valid @RequestBody de.itsfullofstars.sipoc.server.dto.GoDtos.GoCreateDto dto) {
+        LipokDtos.LipokDto result = service.addNewGo(lipokId, dto);
+        return ResponseEntity.status(201).body(result);
     }
 
     @DeleteMapping("/{lipokId}/gos/{goId}")
     public ResponseEntity<LipokDtos.LipokDto> removeGo(@PathVariable String lipokId, @PathVariable String goId) {
-        try {
-            return ResponseEntity.ok(service.removeGo(lipokId, goId));
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
-        }
+        return ResponseEntity.ok(service.removeGo(lipokId, goId));
     }
 
     @PostMapping("/{lipokId}/suppliers/{supplierId}")
@@ -156,12 +141,8 @@ public class LipokController {
             @PathVariable String lipokId,
             @PathVariable String supplierId,
             @RequestParam(required = false) Integer position) {
-        try {
-            LipokDtos.LipokDto result = service.addSupplier(lipokId, supplierId, position);
-            return ResponseEntity.ok(result);
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
-        }
+        LipokDtos.LipokDto result = service.addSupplier(lipokId, supplierId, position);
+        return ResponseEntity.ok(result);
     }
 
     @PostMapping("/{lipokId}/inputs/{inputId}")
@@ -169,12 +150,8 @@ public class LipokController {
             @PathVariable String lipokId,
             @PathVariable String inputId,
             @RequestParam(required = false) Integer position) {
-        try {
-            LipokDtos.LipokDto result = service.addInput(lipokId, inputId, position);
-            return ResponseEntity.ok(result);
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
-        }
+        LipokDtos.LipokDto result = service.addInput(lipokId, inputId, position);
+        return ResponseEntity.ok(result);
     }
 
     @PostMapping("/{lipokId}/process-steps/{processStepId}")
@@ -182,12 +159,8 @@ public class LipokController {
             @PathVariable String lipokId,
             @PathVariable String processStepId,
             @RequestParam(required = false) Integer position) {
-        try {
-            LipokDtos.LipokDto result = service.addProcessStep(lipokId, processStepId, position);
-            return ResponseEntity.ok(result);
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
-        }
+        LipokDtos.LipokDto result = service.addProcessStep(lipokId, processStepId, position);
+        return ResponseEntity.ok(result);
     }
 
     @PostMapping("/{lipokId}/outputs/{outputId}")
@@ -195,12 +168,8 @@ public class LipokController {
             @PathVariable String lipokId,
             @PathVariable String outputId,
             @RequestParam(required = false) Integer position) {
-        try {
-            LipokDtos.LipokDto result = service.addOutput(lipokId, outputId, position);
-            return ResponseEntity.ok(result);
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
-        }
+        LipokDtos.LipokDto result = service.addOutput(lipokId, outputId, position);
+        return ResponseEntity.ok(result);
     }
 
     @PostMapping("/{lipokId}/customers/{customerId}")
@@ -208,132 +177,80 @@ public class LipokController {
             @PathVariable String lipokId,
             @PathVariable String customerId,
             @RequestParam(required = false) Integer position) {
-        try {
-            LipokDtos.LipokDto result = service.addCustomer(lipokId, customerId, position);
-            return ResponseEntity.ok(result);
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
-        }
+        LipokDtos.LipokDto result = service.addCustomer(lipokId, customerId, position);
+        return ResponseEntity.ok(result);
     }
 
     @DeleteMapping("/{lipokId}/suppliers/{supplierId}")
     public ResponseEntity<LipokDtos.LipokDto> removeSupplier(@PathVariable String lipokId, @PathVariable String supplierId) {
-        try {
-            return ResponseEntity.ok(service.removeSupplier(lipokId, supplierId));
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
-        }
+        return ResponseEntity.ok(service.removeSupplier(lipokId, supplierId));
     }
 
     @DeleteMapping("/{lipokId}/inputs/{inputId}")
     public ResponseEntity<LipokDtos.LipokDto> removeInput(@PathVariable String lipokId, @PathVariable String inputId) {
-        try {
-            return ResponseEntity.ok(service.removeInput(lipokId, inputId));
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
-        }
+        return ResponseEntity.ok(service.removeInput(lipokId, inputId));
     }
 
     @DeleteMapping("/{lipokId}/process-steps/{processStepId}")
     public ResponseEntity<LipokDtos.LipokDto> removeProcessStep(@PathVariable String lipokId, @PathVariable String processStepId) {
-        try {
-            return ResponseEntity.ok(service.removeProcessStep(lipokId, processStepId));
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
-        }
+        return ResponseEntity.ok(service.removeProcessStep(lipokId, processStepId));
     }
 
     @DeleteMapping("/{lipokId}/outputs/{outputId}")
     public ResponseEntity<LipokDtos.LipokDto> removeOutput(@PathVariable String lipokId, @PathVariable String outputId) {
-        try {
-            return ResponseEntity.ok(service.removeOutput(lipokId, outputId));
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
-        }
+        return ResponseEntity.ok(service.removeOutput(lipokId, outputId));
     }
 
     @DeleteMapping("/{lipokId}/customers/{customerId}")
     public ResponseEntity<LipokDtos.LipokDto> removeCustomer(@PathVariable String lipokId, @PathVariable String customerId) {
-        try {
-            return ResponseEntity.ok(service.removeCustomer(lipokId, customerId));
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
-        }
+        return ResponseEntity.ok(service.removeCustomer(lipokId, customerId));
     }
 
     @PatchMapping("/{lipokId}/suppliers/reorder")
-    public ResponseEntity<LipokDtos.LipokDto> reorderSuppliers(@PathVariable String lipokId, @RequestBody LipokDtos.ReorderDto dto) {
-        try {
-            return ResponseEntity.ok(service.reorderSuppliers(lipokId, dto.orderedIds));
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
-        }
+    public ResponseEntity<LipokDtos.LipokDto> reorderSuppliers(@PathVariable String lipokId, @Valid @RequestBody LipokDtos.ReorderDto dto) {
+        return ResponseEntity.ok(service.reorderSuppliers(lipokId, dto.orderedIds));
     }
 
     @PatchMapping("/{lipokId}/inputs/reorder")
-    public ResponseEntity<LipokDtos.LipokDto> reorderInputs(@PathVariable String lipokId, @RequestBody LipokDtos.ReorderDto dto) {
-        try {
-            return ResponseEntity.ok(service.reorderInputs(lipokId, dto.orderedIds));
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
-        }
+    public ResponseEntity<LipokDtos.LipokDto> reorderInputs(@PathVariable String lipokId, @Valid @RequestBody LipokDtos.ReorderDto dto) {
+        return ResponseEntity.ok(service.reorderInputs(lipokId, dto.orderedIds));
     }
 
     @PatchMapping("/{lipokId}/outputs/reorder")
-    public ResponseEntity<LipokDtos.LipokDto> reorderOutputs(@PathVariable String lipokId, @RequestBody LipokDtos.ReorderDto dto) {
-        try {
-            return ResponseEntity.ok(service.reorderOutputs(lipokId, dto.orderedIds));
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
-        }
+    public ResponseEntity<LipokDtos.LipokDto> reorderOutputs(@PathVariable String lipokId, @Valid @RequestBody LipokDtos.ReorderDto dto) {
+        return ResponseEntity.ok(service.reorderOutputs(lipokId, dto.orderedIds));
     }
 
     @PatchMapping("/{lipokId}/customers/reorder")
-    public ResponseEntity<LipokDtos.LipokDto> reorderCustomers(@PathVariable String lipokId, @RequestBody LipokDtos.ReorderDto dto) {
-        try {
-            return ResponseEntity.ok(service.reorderCustomers(lipokId, dto.orderedIds));
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
-        }
+    public ResponseEntity<LipokDtos.LipokDto> reorderCustomers(@PathVariable String lipokId, @Valid @RequestBody LipokDtos.ReorderDto dto) {
+        return ResponseEntity.ok(service.reorderCustomers(lipokId, dto.orderedIds));
     }
 
     @PatchMapping("/{lipokId}/inputs/{lipokInputId}/link")
     public ResponseEntity<LipokDtos.LipokDto> linkInput(
             @PathVariable String lipokId,
             @PathVariable Long lipokInputId,
-            @RequestBody LipokDtos.LipokInputLinkDto dto) {
-        try {
-            LipokDtos.LipokDto result = service.linkInput(lipokId, lipokInputId, dto);
-            return ResponseEntity.ok(result);
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
-        }
+            @Valid @RequestBody LipokDtos.LipokInputLinkDto dto) {
+        LipokDtos.LipokDto result = service.linkInput(lipokId, lipokInputId, dto);
+        return ResponseEntity.ok(result);
     }
 
     @PatchMapping("/{lipokId}/outputs/{lipokOutputId}/link")
     public ResponseEntity<LipokDtos.LipokDto> linkOutput(
             @PathVariable String lipokId,
             @PathVariable Long lipokOutputId,
-            @RequestBody LipokDtos.LipokOutputLinkDto dto) {
-        try {
-            LipokDtos.LipokDto result = service.linkOutput(lipokId, lipokOutputId, dto);
-            return ResponseEntity.ok(result);
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
-        }
+            @Valid @RequestBody LipokDtos.LipokOutputLinkDto dto) {
+        LipokDtos.LipokDto result = service.linkOutput(lipokId, lipokOutputId, dto);
+        return ResponseEntity.ok(result);
     }
 
     @PatchMapping("/{lipokId}/process-steps/{lipokProcessStepId}/link")
     public ResponseEntity<LipokDtos.LipokDto> linkProcessStep(
             @PathVariable String lipokId,
             @PathVariable Long lipokProcessStepId,
-            @RequestBody LipokDtos.LipokProcessStepLinkDto dto) {
-        try {
-            LipokDtos.LipokDto result = service.linkProcessStep(lipokId, lipokProcessStepId, dto);
-            return ResponseEntity.ok(result);
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
-        }
+            @Valid @RequestBody LipokDtos.LipokProcessStepLinkDto dto) {
+        LipokDtos.LipokDto result = service.linkProcessStep(lipokId, lipokProcessStepId, dto);
+        return ResponseEntity.ok(result);
     }
 
     @PostMapping("/{lipokId}/outputs/{lipokOutputId}/customers/{customerId}")
@@ -341,12 +258,8 @@ public class LipokController {
             @PathVariable String lipokId,
             @PathVariable Long lipokOutputId,
             @PathVariable String customerId) {
-        try {
-            LipokDtos.LipokDto result = service.addOutputCustomer(lipokId, lipokOutputId, customerId);
-            return ResponseEntity.ok(result);
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
-        }
+        LipokDtos.LipokDto result = service.addOutputCustomer(lipokId, lipokOutputId, customerId);
+        return ResponseEntity.ok(result);
     }
 
     @DeleteMapping("/{lipokId}/outputs/{lipokOutputId}/customers/{customerId}")
@@ -354,45 +267,29 @@ public class LipokController {
             @PathVariable String lipokId,
             @PathVariable Long lipokOutputId,
             @PathVariable String customerId) {
-        try {
-            LipokDtos.LipokDto result = service.removeOutputCustomer(lipokId, lipokOutputId, customerId);
-            return ResponseEntity.ok(result);
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
-        }
+        LipokDtos.LipokDto result = service.removeOutputCustomer(lipokId, lipokOutputId, customerId);
+        return ResponseEntity.ok(result);
     }
 
     @PostMapping("/{lipokId}/comments")
     public ResponseEntity<LipokDtos.LipokDto> addComment(
             @PathVariable String lipokId,
-            @RequestBody LipokDtos.LipokCommentCreateDto dto) {
-        try {
-            LipokDtos.LipokDto result = service.addComment(lipokId, dto);
-            return ResponseEntity.status(201).body(result);
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
-        }
+            @Valid @RequestBody LipokDtos.LipokCommentCreateDto dto) {
+        LipokDtos.LipokDto result = service.addComment(lipokId, dto);
+        return ResponseEntity.status(201).body(result);
     }
 
     @PatchMapping("/{lipokId}/comments/{commentId}")
     public ResponseEntity<LipokDtos.LipokDto> updateComment(
             @PathVariable String lipokId,
             @PathVariable Long commentId,
-            @RequestBody LipokDtos.LipokCommentUpdateDto dto) {
-        try {
-            LipokDtos.LipokDto result = service.updateComment(lipokId, commentId, dto);
-            return ResponseEntity.ok(result);
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
-        }
+            @Valid @RequestBody LipokDtos.LipokCommentUpdateDto dto) {
+        LipokDtos.LipokDto result = service.updateComment(lipokId, commentId, dto);
+        return ResponseEntity.ok(result);
     }
 
     @DeleteMapping("/{lipokId}/comments/{commentId}")
     public ResponseEntity<LipokDtos.LipokDto> removeComment(@PathVariable String lipokId, @PathVariable Long commentId) {
-        try {
-            return ResponseEntity.ok(service.removeComment(lipokId, commentId));
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
-        }
+        return ResponseEntity.ok(service.removeComment(lipokId, commentId));
     }
 }

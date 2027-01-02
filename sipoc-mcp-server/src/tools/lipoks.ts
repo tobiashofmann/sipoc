@@ -6,6 +6,7 @@ import { z } from "zod";
 import { writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { idParam } from "./idParam.js";
 import { registerCrudTools } from "./crudFactory.js";
 import { registerAttachDetachTools } from "./linkFactory.js";
 import { apiPost, apiPatch, apiDelete, apiGetBinary, handleApiError } from "../services/apiClient.js";
@@ -57,8 +58,8 @@ export function registerLipokTools(server: McpServer): void {
       title: "Attach existing Go to Lipok",
       description: `Links an existing Go ("Geschäftsobjekt") node to a Lipok. Unlike suppliers/inputs/process-steps/outputs/customers, this join is unordered. Returns the full updated Lipok.`,
       inputSchema: {
-        lipokId: z.string().min(1).describe("The Lipok id"),
-        goId: z.string().min(1).describe("The Go node id to attach"),
+        lipokId: idParam("The Lipok id"),
+        goId: idParam("The Go node id to attach"),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
@@ -78,7 +79,7 @@ export function registerLipokTools(server: McpServer): void {
       title: "Create and attach a new Go to Lipok",
       description: `Creates a brand-new Go ("Geschäftsobjekt") node and links it to a Lipok in one call. Use sipoc_go_create + sipoc_lipok_attach_go instead if the Go node should also be reusable independently before you decide to attach it.`,
       inputSchema: {
-        lipokId: z.string().min(1).describe("The Lipok id"),
+        lipokId: idParam("The Lipok id"),
         name: z.string().min(1).describe("Display name of the new Go node"),
         description: z.string().max(2000).optional().describe("Free-text description"),
         category: z.string().optional().describe("Free-text category label"),
@@ -105,8 +106,8 @@ export function registerLipokTools(server: McpServer): void {
       title: "Detach Go from Lipok",
       description: `Removes the link between a Go node and a Lipok. Returns the full updated Lipok.`,
       inputSchema: {
-        lipokId: z.string().min(1).describe("The Lipok id"),
-        goId: z.string().min(1).describe("The Go node id to detach"),
+        lipokId: idParam("The Lipok id"),
+        goId: idParam("The Go node id to detach"),
       },
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     },
@@ -128,7 +129,7 @@ export function registerLipokTools(server: McpServer): void {
       title: "Set an input's supplier/process-step link",
       description: `Sets which supplier delivers, and/or which process step consumes, a specific input already attached to a Lipok. Addressed by lipokInputId (the join row id, found in a LipokDto's inputs[].lipokInputId), not the raw input id. The referenced supplier/process-step must already be attached to the same Lipok.`,
       inputSchema: {
-        lipokId: z.string().min(1).describe("The Lipok id"),
+        lipokId: idParam("The Lipok id"),
         lipokInputId: z.number().int().describe("The LipokInput join-row id (from LipokDto.inputs[].lipokInputId)"),
         supplierId: z.string().optional().describe("Business partner id of the supplier that delivers this input; must already be attached to this Lipok as a supplier"),
         processStepId: z.string().optional().describe("Process step id that consumes this input; must already be attached to this Lipok"),
@@ -151,7 +152,7 @@ export function registerLipokTools(server: McpServer): void {
       title: "Set an output's producing process-step link",
       description: `Sets which process step produced a specific output already attached to a Lipok. Addressed by lipokOutputId (from LipokDto.outputs[].lipokOutputId). The referenced process step must already be attached to the same Lipok.`,
       inputSchema: {
-        lipokId: z.string().min(1).describe("The Lipok id"),
+        lipokId: idParam("The Lipok id"),
         lipokOutputId: z.number().int().describe("The LipokOutput join-row id (from LipokDto.outputs[].lipokOutputId)"),
         processStepId: z.string().optional().describe("Process step id that produced this output; must already be attached to this Lipok"),
       },
@@ -173,7 +174,7 @@ export function registerLipokTools(server: McpServer): void {
       title: "Set a process step's predecessor",
       description: `Sets which other process step immediately precedes this one within the same Lipok, defining process order. Addressed by lipokProcessStepId (from LipokDto.processSteps[].lipokProcessStepId). Omit predecessorId to mark this step as the starting step.`,
       inputSchema: {
-        lipokId: z.string().min(1).describe("The Lipok id"),
+        lipokId: idParam("The Lipok id"),
         lipokProcessStepId: z.number().int().describe("The LipokProcessStep join-row id (from LipokDto.processSteps[].lipokProcessStepId)"),
         predecessorId: z.number().int().optional().describe("The predecessor's LipokProcessStep join-row id within the same Lipok; omit to mark this as the starting step"),
       },
@@ -197,9 +198,9 @@ export function registerLipokTools(server: McpServer): void {
       title: "Add a customer recipient to a Lipok output",
       description: `Links a business partner as a recipient of a specific output row already attached to a Lipok. Addressed by lipokOutputId (from LipokDto.outputs[].lipokOutputId), not the raw output id. The customer must already be attached to this Lipok via sipoc_lipok_attach_customer.`,
       inputSchema: {
-        lipokId: z.string().min(1).describe("The Lipok id"),
+        lipokId: idParam("The Lipok id"),
         lipokOutputId: z.number().int().describe("The LipokOutput join-row id (from LipokDto.outputs[].lipokOutputId)"),
-        customerId: z.string().min(1).describe("Business partner id of the customer receiving this output; must already be attached to this Lipok as a customer"),
+        customerId: idParam("Business partner id of the customer receiving this output; must already be attached to this Lipok as a customer"),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
@@ -219,9 +220,9 @@ export function registerLipokTools(server: McpServer): void {
       title: "Remove a customer recipient from a Lipok output",
       description: `Removes a business partner as a recipient of a specific output row on a Lipok.`,
       inputSchema: {
-        lipokId: z.string().min(1).describe("The Lipok id"),
+        lipokId: idParam("The Lipok id"),
         lipokOutputId: z.number().int().describe("The LipokOutput join-row id"),
-        customerId: z.string().min(1).describe("Business partner id to remove as a recipient"),
+        customerId: idParam("Business partner id to remove as a recipient"),
       },
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     },
@@ -243,7 +244,7 @@ export function registerLipokTools(server: McpServer): void {
       title: "Add a comment to a Lipok",
       description: `Adds a free-text comment (Markdown source) to a Lipok. The comment's sequential number is assigned server-side.`,
       inputSchema: {
-        lipokId: z.string().min(1).describe("The Lipok id"),
+        lipokId: idParam("The Lipok id"),
         content: z.string().min(1).max(4000).describe("Markdown source of the comment"),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
@@ -264,7 +265,7 @@ export function registerLipokTools(server: McpServer): void {
       title: "Update a Lipok comment",
       description: `Replaces the content of an existing Lipok comment.`,
       inputSchema: {
-        lipokId: z.string().min(1).describe("The Lipok id"),
+        lipokId: idParam("The Lipok id"),
         commentId: z.number().int().describe("The comment id"),
         content: z.string().min(1).max(4000).describe("New Markdown source of the comment"),
       },
@@ -286,7 +287,7 @@ export function registerLipokTools(server: McpServer): void {
       title: "Delete a Lipok comment",
       description: `Deletes a comment from a Lipok. This cannot be undone.`,
       inputSchema: {
-        lipokId: z.string().min(1).describe("The Lipok id"),
+        lipokId: idParam("The Lipok id"),
         commentId: z.number().int().describe("The comment id"),
       },
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
@@ -327,7 +328,7 @@ export function registerLipokTools(server: McpServer): void {
     {
       title: "Export a single Lipok as Markdown (zip)",
       description: `Downloads a zip archive containing the Markdown export of one Lipok, saves it to a local temp file, and returns its path and size.`,
-      inputSchema: { lipokId: z.string().min(1).describe("The Lipok id") },
+      inputSchema: { lipokId: idParam("The Lipok id") },
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async ({ lipokId }) => {

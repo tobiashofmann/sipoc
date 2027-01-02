@@ -3,6 +3,8 @@
 
 package de.itsfullofstars.sipoc.server.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.List;
 
@@ -10,7 +12,7 @@ import java.util.List;
  * Request/response DTOs for {@link de.itsfullofstars.sipoc.server.model.Lipok}. {@code Ordered*Dto}
  * classes are the flattened SIPOC join rows (see SCHEMA.md); the {@code lipokInputId}/
  * {@code lipokOutputId}/{@code lipokProcessStepId} fields are the join row's own id, needed to
- * address the {@code .../link} and {@code .../customers} endpoints â€” not the referenced master
+ * address the {@code .../link} and {@code .../customers} endpoints — not the referenced master
  * data's id.
  */
 public class LipokDtos {
@@ -92,11 +94,11 @@ public class LipokDtos {
     }
 
     public static class LipokCommentCreateDto {
-        public String content;
+        @NotBlank @Size(max = 4000) public String content;
     }
 
     public static class LipokCommentUpdateDto {
-        public String content;
+        @NotBlank @Size(max = 4000) public String content;
     }
 
     public static class LipokDto {
@@ -114,13 +116,13 @@ public class LipokDtos {
     }
 
     public static class LipokCreateDto {
-        public String name;
-        public String description;
+        @NotBlank @Size(max = 255) public String name;
+        @Size(max = 2000) public String description;
     }
 
     public static class LipokUpdateDto {
-        public String name;
-        public String description;
+        @Size(min = 1, max = 255) public String name;
+        @Size(max = 2000) public String description;
     }
 
     public static class PageLipokListItemDto extends GoDtos.PageMetaDto {

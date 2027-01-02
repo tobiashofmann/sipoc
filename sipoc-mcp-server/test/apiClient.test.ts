@@ -47,6 +47,12 @@ describe("apiClient requests", () => {
     await assert.rejects(apiGet("/inputs"), (e: unknown) => e instanceof ApiError && e.status === 400 && e.message === "bad input");
   });
 
+  it("uses the detail of a problem+json body as the message", async () => {
+    const m = mockFetch(() => new Response(JSON.stringify({ title: "Conflict", status: 409, detail: "still in use" }), { status: 409 }));
+    restore = m.restore;
+    await assert.rejects(apiDelete("/inputs/1"), (e: unknown) => e instanceof ApiError && e.status === 409 && e.message === "still in use");
+  });
+
   it("wraps network failures as ApiError with status 0", async () => {
     const m = mockFetch(() => {
       throw new Error("ECONNREFUSED");

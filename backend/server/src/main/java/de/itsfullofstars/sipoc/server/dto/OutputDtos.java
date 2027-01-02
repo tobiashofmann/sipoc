@@ -3,6 +3,9 @@
 
 package de.itsfullofstars.sipoc.server.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.time.Instant;
 
 /** Request/response DTOs for {@link de.itsfullofstars.sipoc.server.model.Output}. */
@@ -24,17 +27,17 @@ public class OutputDtos {
     }
 
     public static class OutputCreateDto {
-        public String name;
-        public String description;
-        public String type;
-        public String linkUrl;
+        @NotBlank @Size(max = 255) public String name;
+        @Size(max = 2000) public String description;
+        @NotNull public String type;
+        @Size(max = 2000) public String linkUrl;
     }
 
     public static class OutputUpdateDto {
-        public String name;
-        public String description;
+        @Size(min = 1, max = 255) public String name;
+        @Size(max = 2000) public String description;
         public String type;
-        public String linkUrl;
+        @Size(max = 2000) public String linkUrl;
     }
 
     public static class PageOutputListItemDto extends GoDtos.PageMetaDto {

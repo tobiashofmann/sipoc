@@ -5,6 +5,7 @@ package de.itsfullofstars.sipoc.server.controller;
 
 import de.itsfullofstars.sipoc.server.dto.OutputDtos;
 import de.itsfullofstars.sipoc.server.service.OutputService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
@@ -38,7 +39,7 @@ public class OutputController {
     }
 
     @PostMapping
-    public ResponseEntity<OutputDtos.OutputDto> create(@RequestBody OutputDtos.OutputCreateDto dto) {
+    public ResponseEntity<OutputDtos.OutputDto> create(@Valid @RequestBody OutputDtos.OutputCreateDto dto) {
         OutputDtos.OutputDto result = service.create(dto);
         return ResponseEntity.status(201).body(result);
     }
@@ -51,13 +52,9 @@ public class OutputController {
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<OutputDtos.OutputDto> updatePatch(@PathVariable String id, @RequestBody OutputDtos.OutputUpdateDto dto) {
-        try {
-            OutputDtos.OutputDto result = service.updatePatch(id, dto);
-            return ResponseEntity.ok(result);
-        } catch (RuntimeException e) {
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<OutputDtos.OutputDto> updatePatch(@PathVariable String id, @Valid @RequestBody OutputDtos.OutputUpdateDto dto) {
+        OutputDtos.OutputDto result = service.updatePatch(id, dto);
+        return ResponseEntity.ok(result);
     }
 
     @DeleteMapping("/{id}")

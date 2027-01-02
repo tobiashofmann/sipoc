@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * Request/response DTOs for {@link de.itsfullofstars.sipoc.server.model.Go}. On {@code GoUpdateDto} a
- * {@code null} field means "leave unchanged" â€” except {@code customProperties}, where a non-null
+ * {@code null} field means "leave unchanged" — except {@code customProperties}, where a non-null
  * list fully replaces the existing set (see {@link de.itsfullofstars.sipoc.server.service.GoService#updatePatch}).
  */
 public class GoDtos {
@@ -65,6 +65,12 @@ public class GoDtos {
         public String description;
         public String category;
         public String parentId;
+        /**
+         * Fields to reset to {@code null}, which {@code null} itself cannot express. Allowed:
+         * {@code parentId}, {@code type}, {@code importance}, {@code criticality}. Text fields are
+         * cleared by sending an empty string.
+         */
+        public List<String> clearFields;
         public BoType type;
         public Importance importance;
         public Criticality criticality;

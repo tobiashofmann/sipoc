@@ -75,7 +75,7 @@ partner record.
 | name | String | yes |
 | description | String (≤2000) | no |
 | category | String | no |
-| parentId | String | no — self-referential, `null` for top-level nodes |
+| parentId | String | no — self-referential, `null` for top-level nodes; a Go cannot be its own ancestor (400) |
 | type | `BoType` (`PHYSICAL`\|`VIRTUAL`) | no |
 | importance | `Importance` (`LOW`\|`MEDIUM`\|`HIGH`\|`CRITICAL`) | no |
 | criticality | `Criticality` (`PUBLIC`\|`INTERNAL`\|`PRIVATE`\|`CONFIDENTIAL`) | no |
@@ -134,6 +134,10 @@ reference a business partner already attached via `LipokCustomer`.
 Base path `/api`. Plain CRUD controllers (`business-partners`, `inputs`, `process-steps`,
 `outputs`, `gos`, `lipoks`) all follow: `GET /` (paginated list), `POST /`, `GET /{id}`,
 `PATCH /{id}`, `DELETE /{id}`.
+
+On `PATCH`, a missing or `null` field stays unchanged. Send an empty string to clear a text field. A
+Go's `parentId`, `type`, `importance` and `criticality` are cleared by listing them in `clearFields`,
+e.g. `{ "clearFields": ["parentId"] }` makes the Go a top-level node.
 
 Entity-specific extras:
 

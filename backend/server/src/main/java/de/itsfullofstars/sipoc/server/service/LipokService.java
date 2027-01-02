@@ -449,12 +449,12 @@ public class LipokService {
         return LipokMapper.toDetail(saved);
     }
 
-    /** Assigns the next sequential {@code number} for this Lipok ({@code max(existing) + 1}, starting at 1). */
+    /** Assigns the next sequential {@code number} for this Lipok, starting at 1. Numbers of deleted comments are not reused. */
     @Transactional
     public LipokDtos.LipokDto addComment(String lipokId, LipokDtos.LipokCommentCreateDto dto) {
         Lipok lipok = lipokRepository.findById(lipokId).orElseThrow(() -> new NoSuchElementException("Lipok not found"));
         int nextNumber = lipok.getComments().stream().mapToInt(LipokComment::getNumber).max().orElse(0) + 1;
-        LipokComment comment = new LipokComment(lipok, nextNumber, dto.content);
+        LipokComment comment = new LipokComment(lipok, lipok.claimCommentNumber(nextNumber), dto.content);
         lipok.getComments().add(comment);
         Lipok saved = lipokRepository.save(lipok);
         return LipokMapper.toDetail(saved);

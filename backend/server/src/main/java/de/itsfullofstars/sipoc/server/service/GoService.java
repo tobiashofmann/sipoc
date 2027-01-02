@@ -135,14 +135,14 @@ public class GoService {
     @Transactional(readOnly = true)
     public List<GoTreeNodeDto> buildTree() {
         List<Go> all = repo.findAll();
-        Map<String, GoTreeNodeDto> map = new HashMap<>();
-        Map<String, List<Go>> childrenMap = new HashMap<>();
-        for (Go g : all) {
-            childrenMap.computeIfAbsent(g.getParent() == null ? "root" : g.getParent().getId(), k -> new ArrayList<>()).add(g);
-        }
+        Map<String, GoTreeNodeDto> nodes = new HashMap<>();
+        for (Go g : all) nodes.put(g.getId(), GoMapper.toTreeNodeWithoutChildren(g));
+
+        // Link the nodes via parent ids instead of Go.children, which would load lazily per node.
         List<GoTreeNodeDto> roots = new ArrayList<>();
         for (Go g : all) {
-            if (g.getParent() == null) roots.add(GoMapper.toTreeNode(g));
+            List<GoTreeNodeDto> siblings = g.getParent() == null ? roots : nodes.get(g.getParent().getId()).children;
+            siblings.add(nodes.get(g.getId()));
         }
         return roots;
     }

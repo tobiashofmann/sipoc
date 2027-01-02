@@ -5,6 +5,7 @@ package de.itsfullofstars.sipoc.server.controller;
 
 import de.itsfullofstars.sipoc.server.dto.ProcessStepDtos;
 import de.itsfullofstars.sipoc.server.service.ProcessStepService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
@@ -38,7 +39,7 @@ public class ProcessStepController {
     }
 
     @PostMapping
-    public ResponseEntity<ProcessStepDtos.ProcessStepDto> create(@RequestBody ProcessStepDtos.ProcessStepCreateDto dto) {
+    public ResponseEntity<ProcessStepDtos.ProcessStepDto> create(@Valid @RequestBody ProcessStepDtos.ProcessStepCreateDto dto) {
         ProcessStepDtos.ProcessStepDto result = service.create(dto);
         return ResponseEntity.status(201).body(result);
     }
@@ -51,13 +52,9 @@ public class ProcessStepController {
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<ProcessStepDtos.ProcessStepDto> updatePatch(@PathVariable String id, @RequestBody ProcessStepDtos.ProcessStepUpdateDto dto) {
-        try {
-            ProcessStepDtos.ProcessStepDto result = service.updatePatch(id, dto);
-            return ResponseEntity.ok(result);
-        } catch (RuntimeException e) {
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<ProcessStepDtos.ProcessStepDto> updatePatch(@PathVariable String id, @Valid @RequestBody ProcessStepDtos.ProcessStepUpdateDto dto) {
+        ProcessStepDtos.ProcessStepDto result = service.updatePatch(id, dto);
+        return ResponseEntity.ok(result);
     }
 
     @DeleteMapping("/{id}")

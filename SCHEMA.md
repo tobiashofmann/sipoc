@@ -17,8 +17,11 @@ carries these columns, exposed in API responses as `audit: { createdAt, createdB
 | updatedAt | Instant | refreshed on insert and update |
 | updatedBy | String | defaults to `"system"` |
 
-None of the entities have Bean Validation annotations — "required" below reflects DB column
-nullability only, not API-level input validation.
+The request DTOs validate required fields and maximum lengths (names and categories: 255 characters).
+
+Errors are returned as `application/problem+json` with the reason in `detail`: 400 for invalid input
+or a violated rule, 404 for an unknown id, 409 when an entity is still in use or conflicts with
+existing data.
 
 ## Master-data entities
 

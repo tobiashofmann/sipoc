@@ -3,6 +3,8 @@
 
 package de.itsfullofstars.sipoc.server.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.time.Instant;
 
 /** Request/response DTOs for {@link de.itsfullofstars.sipoc.server.model.ProcessStep}. */
@@ -22,13 +24,13 @@ public class ProcessStepDtos {
     }
 
     public static class ProcessStepCreateDto {
-        public String name;
-        public String description;
+        @NotBlank @Size(max = 255) public String name;
+        @Size(max = 2000) public String description;
     }
 
     public static class ProcessStepUpdateDto {
-        public String name;
-        public String description;
+        @Size(min = 1, max = 255) public String name;
+        @Size(max = 2000) public String description;
     }
 
     public static class PageProcessStepListItemDto extends GoDtos.PageMetaDto {

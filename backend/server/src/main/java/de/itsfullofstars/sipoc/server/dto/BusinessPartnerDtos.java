@@ -3,6 +3,8 @@
 
 package de.itsfullofstars.sipoc.server.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.time.Instant;
 
 /**
@@ -49,13 +51,13 @@ public class BusinessPartnerDtos {
     }
 
     public static class BusinessPartnerCreateDto {
-        public String name;
-        public String description;
+        @NotBlank @Size(max = 255) public String name;
+        @Size(max = 2000) public String description;
     }
 
     public static class BusinessPartnerUpdateDto {
-        public String name;
-        public String description;
+        @Size(min = 1, max = 255) public String name;
+        @Size(max = 2000) public String description;
     }
 
     public static class PageBusinessPartnerListItemDto extends GoDtos.PageMetaDto {

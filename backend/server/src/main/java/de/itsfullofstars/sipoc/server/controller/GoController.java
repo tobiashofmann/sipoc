@@ -7,13 +7,13 @@ import de.itsfullofstars.sipoc.server.dto.GoDtos.*;
 import de.itsfullofstars.sipoc.server.mapper.GoMapper;
 import de.itsfullofstars.sipoc.server.model.Go;
 import de.itsfullofstars.sipoc.server.service.GoService;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.stream.Collectors;
 
 @RestController
@@ -46,13 +46,9 @@ public class GoController {
     }
 
     @PostMapping
-    public ResponseEntity<GoDetailDto> create(@RequestBody GoCreateDto dto) {
-        try {
-            Go created = service.create(dto);
-            return ResponseEntity.status(HttpStatus.CREATED).body(GoMapper.toDetail(created));
-        } catch (IllegalArgumentException ex) {
-            return ResponseEntity.badRequest().build();
-        }
+    public ResponseEntity<GoDetailDto> create(@Valid @RequestBody GoCreateDto dto) {
+        Go created = service.create(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(GoMapper.toDetail(created));
     }
 
     @GetMapping("/tree")
@@ -68,22 +64,12 @@ public class GoController {
 
     @GetMapping("/{goId}/hierarchy")
     public ResponseEntity<List<GoTreeNodeDto>> hierarchy(@PathVariable String goId) {
-        try {
-            return ResponseEntity.ok(service.buildHierarchyFor(goId));
-        } catch (NoSuchElementException ex) {
-            return ResponseEntity.notFound().build();
-        }
+        return ResponseEntity.ok(service.buildHierarchyFor(goId));
     }
 
     @PatchMapping("/{goId}")
-    public ResponseEntity<GoDetailDto> patch(@PathVariable String goId, @RequestBody GoUpdateDto dto) {
-        try {
-            return ResponseEntity.ok(service.updatePatch(goId, dto));
-        } catch (IllegalArgumentException ex) {
-            return ResponseEntity.badRequest().build();
-        } catch (RuntimeException ex) {
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<GoDetailDto> patch(@PathVariable String goId, @Valid @RequestBody GoUpdateDto dto) {
+        return ResponseEntity.ok(service.updatePatch(goId, dto));
     }
 
     @DeleteMapping("/{goId}")

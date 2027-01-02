@@ -25,6 +25,17 @@ function buildUrl(path: string, query?: QueryParams): string {
   return url.toString();
 }
 
+/** Returns the `detail` of a problem+json error body, or the raw text for any other body. */
+async function readErrorDetail(response: Response): Promise<string> {
+  const text = await response.text().catch(() => "");
+  try {
+    const detail = (JSON.parse(text) as { detail?: unknown } | null)?.detail;
+    return typeof detail === "string" ? detail : text;
+  } catch {
+    return text;
+  }
+}
+
 async function request<T>(
   path: string,
   method: "GET" | "POST" | "PATCH" | "DELETE",
@@ -43,7 +54,7 @@ async function request<T>(
   }
 
   if (!response.ok) {
-    const detail = await response.text().catch(() => "");
+    const detail = await readErrorDetail(response);
     throw new ApiError(response.status, detail || response.statusText);
   }
 
@@ -61,7 +72,7 @@ async function requestBinary(path: string, query?: QueryParams): Promise<ArrayBu
     throw new ApiError(0, `Could not reach the SIPOC backend at ${API_BASE_URL} (${error instanceof Error ? error.message : String(error)})`);
   }
   if (!response.ok) {
-    const detail = await response.text().catch(() => "");
+    const detail = await readErrorDetail(response);
     throw new ApiError(response.status, detail || response.statusText);
   }
   return response.arrayBuffer();
@@ -79,11 +90,11 @@ export function handleApiError(error: unknown, entityHint = "resource"): string 
       case 0:
         return `Error: ${error.message}. Is the backend running (./sipoc.sh start)?`;
       case 404:
-        return `Error: ${entityHint} not found. Double-check the id you passed.`;
+        return `Error: ${entityHint} not found${error.message ? ` (${error.message})` : ""}. Double-check the id you passed.`;
       case 400:
         return `Error: invalid request — ${error.message}`;
       case 409:
-        return `Error: conflict — ${error.message}. This often means a referenced entity isn't attached to the same Lipok yet.`;
+        return `Error: conflict — ${error.message}. An entity that is still attached or linked somewhere has to be detached before it can be deleted.`;
       default:
         return `Error: API request failed with status ${error.status}. ${error.message}`;
     }

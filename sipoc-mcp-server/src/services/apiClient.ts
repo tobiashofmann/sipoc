@@ -52,11 +52,11 @@ async function request<T>(
   return text ? (JSON.parse(text) as T) : (undefined as T);
 }
 
-/** Fetches the raw response for endpoints that don't return JSON (e.g. zip exports). */
+/** Fetches the raw response for endpoints that don't return JSON (zip and Markdown exports). */
 async function requestBinary(path: string, query?: QueryParams): Promise<ArrayBuffer> {
   let response: Response;
   try {
-    response = await fetch(buildUrl(path, query), { headers: { Accept: "application/zip" } });
+    response = await fetch(buildUrl(path, query), { headers: { Accept: "application/zip, text/markdown" } });
   } catch (error) {
     throw new ApiError(0, `Could not reach the SIPOC backend at ${API_BASE_URL} (${error instanceof Error ? error.message : String(error)})`);
   }

@@ -55,12 +55,12 @@ describe("apiClient requests", () => {
     await assert.rejects(apiGet("/inputs"), (e: unknown) => e instanceof ApiError && e.status === 0 && /ECONNREFUSED/.test(e.message));
   });
 
-  it("apiGetBinary returns the raw bytes and asks for a zip", async () => {
+  it("apiGetBinary returns the raw bytes and asks for the export formats", async () => {
     const m = mockFetch(() => new Response(new Uint8Array([1, 2, 3]), { status: 200 }));
     restore = m.restore;
     const buf = await apiGetBinary("/lipoks/1/export");
     assert.deepEqual([...new Uint8Array(buf)], [1, 2, 3]);
-    assert.equal(m.requests[0].headers["Accept"], "application/zip");
+    assert.equal(m.requests[0].headers["Accept"], "application/zip, text/markdown");
   });
 });
 

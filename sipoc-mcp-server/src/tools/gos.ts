@@ -66,8 +66,8 @@ export function registerGoTools(server: McpServer): void {
     },
     async ({ goId }) => {
       try {
-        const result = await apiGet<GoTreeNodeDto>(`/gos/${goId}/hierarchy`);
-        return toolResult(result as unknown as Record<string, unknown>);
+        const hierarchy = await apiGet<GoTreeNodeDto[]>(`/gos/${goId}/hierarchy`);
+        return toolResult({ hierarchy });
       } catch (error) {
         return errorResult(handleApiError(error, "Go node"));
       }
